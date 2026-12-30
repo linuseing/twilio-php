@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -85,6 +86,17 @@ class ListProfiles200ResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteProfile202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteProfile202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the ProfileInstance
      *
      * @param array|Options $options Optional Arguments
@@ -98,6 +110,18 @@ class ListProfiles200ResponseInstance extends InstanceResource
     }
 
     /**
+     * Fetch the ProfileInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ProfileInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync($options);
+    }
+
+    /**
      * Patch the PatchProfileTraits202ResponseInstance
      *
      * @param ProfilePatch $profilePatch
@@ -108,6 +132,18 @@ class ListProfiles200ResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($profilePatch);
+    }
+
+    /**
+     * Patch the PatchProfileTraits202ResponseInstance asynchronously
+     *
+     * @param ProfilePatch $profilePatch
+     * @return PromiseInterface Resolves to PatchProfileTraits202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(ProfilePatch $profilePatch): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($profilePatch);
     }
 
     /**

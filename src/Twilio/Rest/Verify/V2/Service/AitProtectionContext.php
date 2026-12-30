@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -65,9 +66,19 @@ class AitProtectionContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -115,6 +126,26 @@ class AitProtectionContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the AitProtectionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AitProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): AitProtectionInstance {
+                return new AitProtectionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['channel']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -130,6 +161,16 @@ class AitProtectionContext extends InstanceContext
      */
     private function _update(bool $enabled, string $mode): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $enabled,  $mode));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(bool $enabled, string $mode): array
+    {
         
         $data = Values::of([
             'Enabled' =>
@@ -139,7 +180,7 @@ class AitProtectionContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -192,6 +233,28 @@ class AitProtectionContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the AitProtectionInstance asynchronously
+     *
+     * @param bool $enabled Whether AIT Protection is enabled for the channel.
+     * @param string $mode The AIT Protection protection mode to apply.
+     * @return PromiseInterface Resolves to AitProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $enabled, string $mode): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $enabled,  $mode))->then(
+            function (Response $response): AitProtectionInstance {
+                return new AitProtectionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['channel']
+                );
+            }
         );
     }
 

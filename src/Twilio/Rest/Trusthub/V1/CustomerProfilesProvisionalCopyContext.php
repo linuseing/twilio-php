@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Trusthub\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -58,9 +59,19 @@ class CustomerProfilesProvisionalCopyContext extends InstanceContext
      */
     private function _create(): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], [], $headers, "create");
+        return ['POST', $this->uri, [], [], $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class CustomerProfilesProvisionalCopyContext extends InstanceContext
         );
     }
 
+    /**
+     * Create the CustomerProfilesProvisionalCopyInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CustomerProfilesProvisionalCopyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest())->then(
+            function (Response $response): CustomerProfilesProvisionalCopyInstance {
+                return new CustomerProfilesProvisionalCopyInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['customerProfileSid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -114,9 +144,19 @@ class CustomerProfilesProvisionalCopyContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -157,6 +197,25 @@ class CustomerProfilesProvisionalCopyContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the CustomerProfilesProvisionalCopyInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CustomerProfilesProvisionalCopyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): CustomerProfilesProvisionalCopyInstance {
+                return new CustomerProfilesProvisionalCopyInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['customerProfileSid']
+                );
+            }
         );
     }
 

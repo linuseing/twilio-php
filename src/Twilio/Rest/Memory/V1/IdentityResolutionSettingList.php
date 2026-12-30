@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -53,12 +54,22 @@ class IdentityResolutionSettingList extends ListResource
      */
     private function _fetch(string $storeId, ): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($storeId, ));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(string $storeId, ): array
+    {
         
         $uri = '/ControlPlane/Stores/' . \rawurlencode($storeId)
         .'/IdentityResolutionSettings';
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $uri, [], [], $headers, "fetch");
+        return ['GET', $uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -102,6 +113,26 @@ class IdentityResolutionSettingList extends ListResource
         );
     }
 
+    /**
+     * Fetch the IdentityResolutionSettingsInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @return PromiseInterface Resolves to IdentityResolutionSettingsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(string $storeId, ): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($storeId, ))->then(
+            function (Response $response) use ($storeId): IdentityResolutionSettingsInstance {
+                return new IdentityResolutionSettingsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -115,6 +146,16 @@ class IdentityResolutionSettingList extends ListResource
      */
     private function _update(string $storeId, IdentityResolutionSettingsCore $identityResolutionSettingsCore, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($storeId,  $identityResolutionSettingsCore, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $storeId, IdentityResolutionSettingsCore $identityResolutionSettingsCore, array $options = []): array
+    {
         
         $uri = '/ControlPlane/Stores/' . \rawurlencode($storeId)
         .'/IdentityResolutionSettings';
@@ -123,7 +164,7 @@ class IdentityResolutionSettingList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
         $data = $identityResolutionSettingsCore->toArray();
-        return $this->version->handleRequest('PUT', $uri, [], $data, $headers, "update");
+        return ['PUT', $uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -170,6 +211,28 @@ class IdentityResolutionSettingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the UpdateIdentityResolutionSettings202ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param IdentityResolutionSettingsCore $identityResolutionSettingsCore
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UpdateIdentityResolutionSettings202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $storeId, IdentityResolutionSettingsCore $identityResolutionSettingsCore, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($storeId,  $identityResolutionSettingsCore, $options))->then(
+            function (Response $response) use ($storeId): UpdateIdentityResolutionSettings202ResponseInstance {
+                return new UpdateIdentityResolutionSettings202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

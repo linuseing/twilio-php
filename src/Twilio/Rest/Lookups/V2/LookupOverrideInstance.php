@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Lookups\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -91,6 +92,17 @@ class LookupOverrideInstance extends InstanceResource
     }
 
     /**
+     * Create the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
+    }
+
+    /**
      * Delete the LookupOverrideInstance
      *
      * @return bool True if delete succeeds, false otherwise
@@ -100,6 +112,17 @@ class LookupOverrideInstance extends InstanceResource
     {
 
         return $this->proxy()->delete();
+    }
+
+    /**
+     * Delete the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
     }
 
     /**
@@ -115,6 +138,17 @@ class LookupOverrideInstance extends InstanceResource
     }
 
     /**
+     * Fetch the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the LookupOverrideInstance
      *
      * @return LookupOverrideInstance Updated LookupOverrideInstance
@@ -124,6 +158,17 @@ class LookupOverrideInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

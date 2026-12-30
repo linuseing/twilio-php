@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Routes\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -59,9 +60,19 @@ class SipDomainContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -105,6 +116,25 @@ class SipDomainContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the SipDomainInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SipDomainInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): SipDomainInstance {
+                return new SipDomainInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sipDomain']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -115,6 +145,16 @@ class SipDomainContext extends InstanceContext
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _update(array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_updateRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(array $options = []): array
     {
         
         $options = new Values($options);
@@ -127,7 +167,7 @@ class SipDomainContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -170,6 +210,26 @@ class SipDomainContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the SipDomainInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SipDomainInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($options))->then(
+            function (Response $response): SipDomainInstance {
+                return new SipDomainInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sipDomain']
+                );
+            }
         );
     }
 

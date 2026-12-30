@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip\Domain\AuthTypes\AuthTypeCalls;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -69,6 +70,16 @@ class AuthCallsCredentialListMappingList extends ListResource
      */
     private function _create(string $credentialListSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $credentialListSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $credentialListSid): array
+    {
         
         $data = Values::of([
             'CredentialListSid' =>
@@ -76,7 +87,7 @@ class AuthCallsCredentialListMappingList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class AuthCallsCredentialListMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AuthCallsCredentialListMappingInstance asynchronously
+     *
+     * @param string $credentialListSid The SID of the CredentialList resource to map to the SIP domain.
+     * @return PromiseInterface Resolves to AuthCallsCredentialListMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $credentialListSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $credentialListSid))->then(
+            function (Response $response): AuthCallsCredentialListMappingInstance {
+                return new AuthCallsCredentialListMappingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['domainSid']
+                );
+            }
         );
     }
 

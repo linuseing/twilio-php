@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -134,6 +135,17 @@ class RoomInstance extends InstanceResource
     }
 
     /**
+     * Fetch the RoomInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RoomInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the RoomInstance
      *
      * @param string $status
@@ -144,6 +156,18 @@ class RoomInstance extends InstanceResource
     {
 
         return $this->proxy()->update($status);
+    }
+
+    /**
+     * Update the RoomInstance asynchronously
+     *
+     * @param string $status
+     * @return PromiseInterface Resolves to RoomInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $status): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($status);
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Content\V1\Content;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,10 +60,20 @@ class ApprovalCreateList extends ListResource
      */
     private function _create(ContentApprovalRequest $contentApprovalRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $contentApprovalRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(ContentApprovalRequest $contentApprovalRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $contentApprovalRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,26 @@ class ApprovalCreateList extends ListResource
         );
     }
 
+    /**
+     * Create the ApprovalCreateInstance asynchronously
+     *
+     * @param ContentApprovalRequest $contentApprovalRequest
+     * @return PromiseInterface Resolves to ApprovalCreateInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(ContentApprovalRequest $contentApprovalRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $contentApprovalRequest))->then(
+            function (Response $response): ApprovalCreateInstance {
+                return new ApprovalCreateInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['contentSid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -122,10 +153,20 @@ class ApprovalCreateList extends ListResource
      */
     private function _update(ContentApprovalUpdateRequest $contentApprovalUpdateRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $contentApprovalUpdateRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(ContentApprovalUpdateRequest $contentApprovalUpdateRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $contentApprovalUpdateRequest->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "update");
+        return ['PATCH', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -170,6 +211,26 @@ class ApprovalCreateList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the ApprovalCreateInstance asynchronously
+     *
+     * @param ContentApprovalUpdateRequest $contentApprovalUpdateRequest
+     * @return PromiseInterface Resolves to ApprovalCreateInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(ContentApprovalUpdateRequest $contentApprovalUpdateRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $contentApprovalUpdateRequest))->then(
+            function (Response $response): ApprovalCreateInstance {
+                return new ApprovalCreateInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['contentSid']
+                );
+            }
         );
     }
 

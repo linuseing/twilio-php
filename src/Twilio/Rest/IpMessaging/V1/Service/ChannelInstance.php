@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\IpMessaging\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -115,6 +116,17 @@ class ChannelInstance extends InstanceResource
     }
 
     /**
+     * Delete the ChannelInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the ChannelInstance
      *
      * @return ChannelInstance Fetched ChannelInstance
@@ -124,6 +136,17 @@ class ChannelInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ChannelInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ChannelInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -137,6 +160,18 @@ class ChannelInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the ChannelInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ChannelInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

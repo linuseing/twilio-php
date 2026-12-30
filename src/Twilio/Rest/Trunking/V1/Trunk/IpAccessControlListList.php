@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trunking\V1\Trunk;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -63,6 +64,16 @@ class IpAccessControlListList extends ListResource
      */
     private function _create(string $ipAccessControlListSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $ipAccessControlListSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $ipAccessControlListSid): array
+    {
         
         $data = Values::of([
             'IpAccessControlListSid' =>
@@ -70,7 +81,7 @@ class IpAccessControlListList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -115,6 +126,26 @@ class IpAccessControlListList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the IpAccessControlListInstance asynchronously
+     *
+     * @param string $ipAccessControlListSid The SID of the [IP Access Control List](https://www.twilio.com/docs/voice/sip/api/sip-ipaccesscontrollist-resource) that you want to associate with the trunk.
+     * @return PromiseInterface Resolves to IpAccessControlListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $ipAccessControlListSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $ipAccessControlListSid))->then(
+            function (Response $response): IpAccessControlListInstance {
+                return new IpAccessControlListInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['trunkSid']
+                );
+            }
         );
     }
 

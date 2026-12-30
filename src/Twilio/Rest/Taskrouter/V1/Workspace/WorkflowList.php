@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Taskrouter\V1\Workspace;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -67,6 +68,16 @@ class WorkflowList extends ListResource
      */
     private function _create(string $friendlyName, string $configuration, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $configuration, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $configuration, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -84,7 +95,7 @@ class WorkflowList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -135,6 +146,28 @@ class WorkflowList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the WorkflowInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the Workflow resource. For example, `Inbound Call Workflow` or `2014 Outbound Campaign`.
+     * @param string $configuration A JSON string that contains the rules to apply to the Workflow. See [Configuring Workflows](https://www.twilio.com/docs/taskrouter/workflow-configuration) for more information.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to WorkflowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $configuration, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $configuration, $options))->then(
+            function (Response $response): WorkflowInstance {
+                return new WorkflowInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['workspaceSid']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -96,6 +97,17 @@ class DomainConfigInstance extends InstanceResource
     }
 
     /**
+     * Fetch the DomainConfigInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DomainConfigInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the DomainConfigInstance
      *
      * @param array|Options $options Optional Arguments
@@ -106,6 +118,18 @@ class DomainConfigInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the DomainConfigInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to DomainConfigInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

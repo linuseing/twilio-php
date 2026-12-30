@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\IpMessaging\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class CredentialList extends ListResource
      */
     private function _create(string $type, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $type, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $type, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -80,7 +91,7 @@ class CredentialList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,26 @@ class CredentialList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CredentialInstance asynchronously
+     *
+     * @param string $type
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CredentialInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $type, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $type, $options))->then(
+            function (Response $response): CredentialInstance {
+                return new CredentialInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

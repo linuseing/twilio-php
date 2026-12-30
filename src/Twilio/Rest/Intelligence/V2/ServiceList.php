@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class ServiceList extends ListResource
      */
     private function _create(string $uniqueName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $uniqueName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $uniqueName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -86,7 +97,7 @@ class ServiceList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -129,6 +140,26 @@ class ServiceList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ServiceInstance asynchronously
+     *
+     * @param string $uniqueName Provides a unique and addressable name to be assigned to this Service, assigned by the developer, to be optionally used in addition to SID.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ServiceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $uniqueName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $uniqueName, $options))->then(
+            function (Response $response): ServiceInstance {
+                return new ServiceInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

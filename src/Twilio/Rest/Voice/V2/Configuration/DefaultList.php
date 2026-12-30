@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V2\Configuration;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -58,10 +59,20 @@ class DefaultList extends ListResource
      */
     private function _create(?DefaultConfigurationRequest $defaultConfigurationRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($defaultConfigurationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?DefaultConfigurationRequest $defaultConfigurationRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $defaultConfigurationRequest ? $defaultConfigurationRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -107,6 +118,26 @@ class DefaultList extends ListResource
         );
     }
 
+    /**
+     * Create the DefaultInstance asynchronously
+     *
+     * @param ?DefaultConfigurationRequest $defaultConfigurationRequest
+     * @return PromiseInterface Resolves to DefaultInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?DefaultConfigurationRequest $defaultConfigurationRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($defaultConfigurationRequest))->then(
+            function (Response $response): DefaultInstance {
+                return new DefaultInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['type']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -117,9 +148,19 @@ class DefaultList extends ListResource
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -160,6 +201,25 @@ class DefaultList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the DefaultInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DefaultInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): DefaultInstance {
+                return new DefaultInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['type']
+                );
+            }
         );
     }
 

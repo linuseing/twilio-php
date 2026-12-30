@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1\Room;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -113,6 +114,17 @@ class ParticipantInstance extends InstanceResource
     }
 
     /**
+     * Fetch the ParticipantInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the ParticipantInstance
      *
      * @param array|Options $options Optional Arguments
@@ -123,6 +135,18 @@ class ParticipantInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the ParticipantInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

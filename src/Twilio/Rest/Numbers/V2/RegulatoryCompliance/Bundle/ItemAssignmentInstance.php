@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Numbers\V2\RegulatoryCompliance\Bundle;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -91,6 +92,17 @@ class ItemAssignmentInstance extends InstanceResource
     }
 
     /**
+     * Delete the ItemAssignmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the ItemAssignmentInstance
      *
      * @return ItemAssignmentInstance Fetched ItemAssignmentInstance
@@ -100,6 +112,17 @@ class ItemAssignmentInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ItemAssignmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ItemAssignmentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

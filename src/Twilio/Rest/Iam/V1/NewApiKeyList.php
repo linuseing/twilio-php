@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Iam\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -55,6 +56,16 @@ class NewApiKeyList extends ListResource
      */
     private function _create(string $accountSid, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $accountSid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $accountSid, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -70,7 +81,7 @@ class NewApiKeyList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -113,6 +124,26 @@ class NewApiKeyList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the NewApiKeyInstance asynchronously
+     *
+     * @param string $accountSid The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Payments resource.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to NewApiKeyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $accountSid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $accountSid, $options))->then(
+            function (Response $response): NewApiKeyInstance {
+                return new NewApiKeyInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

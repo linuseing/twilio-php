@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -54,13 +55,23 @@ class BulkList extends ListResource
      */
     private function _update(string $storeId, UpdateProfilesBulkRequest $updateProfilesBulkRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($storeId,  $updateProfilesBulkRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $storeId, UpdateProfilesBulkRequest $updateProfilesBulkRequest): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles/Bulk';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $updateProfilesBulkRequest->toArray();
-        return $this->version->handleRequest('PUT', $uri, [], $data, $headers, "update");
+        return ['PUT', $uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -105,6 +116,27 @@ class BulkList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the BulkOperationCreatedResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param UpdateProfilesBulkRequest $updateProfilesBulkRequest
+     * @return PromiseInterface Resolves to BulkOperationCreatedResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $storeId, UpdateProfilesBulkRequest $updateProfilesBulkRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($storeId,  $updateProfilesBulkRequest))->then(
+            function (Response $response) use ($storeId): BulkOperationCreatedResponseInstance {
+                return new BulkOperationCreatedResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

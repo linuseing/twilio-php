@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -119,6 +120,17 @@ class CompositionInstance extends InstanceResource
     }
 
     /**
+     * Delete the CompositionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CompositionInstance
      *
      * @return CompositionInstance Fetched CompositionInstance
@@ -128,6 +140,17 @@ class CompositionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CompositionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CompositionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -94,6 +95,17 @@ class StoreInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteStore202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteStore202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the StoreInstance
      *
      * @return StoreInstance Fetched StoreInstance
@@ -103,6 +115,17 @@ class StoreInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the StoreInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to StoreInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -117,6 +140,19 @@ class StoreInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($patchStoreRequest, $options);
+    }
+
+    /**
+     * Patch the PatchStore202ResponseInstance asynchronously
+     *
+     * @param PatchStoreRequest $patchStoreRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PatchStore202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchStoreRequest $patchStoreRequest, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($patchStoreRequest, $options);
     }
 
     /**

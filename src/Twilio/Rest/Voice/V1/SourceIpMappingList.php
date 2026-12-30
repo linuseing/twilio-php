@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -58,6 +59,16 @@ class SourceIpMappingList extends ListResource
      */
     private function _create(string $ipRecordSid, string $sipDomainSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $ipRecordSid,  $sipDomainSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $ipRecordSid, string $sipDomainSid): array
+    {
         
         $data = Values::of([
             'IpRecordSid' =>
@@ -67,7 +78,7 @@ class SourceIpMappingList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -112,6 +123,26 @@ class SourceIpMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SourceIpMappingInstance asynchronously
+     *
+     * @param string $ipRecordSid The Twilio-provided string that uniquely identifies the IP Record resource to map from.
+     * @param string $sipDomainSid The SID of the SIP Domain that the IP Record should be mapped to.
+     * @return PromiseInterface Resolves to SourceIpMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $ipRecordSid, string $sipDomainSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $ipRecordSid,  $sipDomainSid))->then(
+            function (Response $response): SourceIpMappingInstance {
+                return new SourceIpMappingInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

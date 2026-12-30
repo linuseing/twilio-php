@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Call;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -94,6 +95,20 @@ class PaymentInstance extends InstanceResource
     {
 
         return $this->proxy()->update($idempotencyKey, $statusCallback, $options);
+    }
+
+    /**
+     * Update the PaymentInstance asynchronously
+     *
+     * @param string $idempotencyKey A unique token that will be used to ensure that multiple API calls with the same information do not result in multiple transactions. This should be a unique string value per API call and can be a randomly generated.
+     * @param string $statusCallback Provide an absolute or relative URL to receive status updates regarding your Pay session. Read more about the [Update](https://www.twilio.com/docs/voice/api/payment-resource#statuscallback-update) and [Complete/Cancel](https://www.twilio.com/docs/voice/api/payment-resource#statuscallback-cancelcomplete) POST requests.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PaymentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $idempotencyKey, string $statusCallback, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($idempotencyKey, $statusCallback, $options);
     }
 
     /**

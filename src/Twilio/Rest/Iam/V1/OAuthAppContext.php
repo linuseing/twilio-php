@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Iam\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -58,9 +59,19 @@ class OAuthAppContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -96,6 +107,21 @@ class OAuthAppContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the OAuthAppInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -108,10 +134,20 @@ class OAuthAppContext extends InstanceContext
      */
     private function _update(IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $iamV1AccountVendorOauthAppUpdateRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $iamV1AccountVendorOauthAppUpdateRequest->toArray();
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -156,6 +192,26 @@ class OAuthAppContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the OAuthAppInstance asynchronously
+     *
+     * @param IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest
+     * @return PromiseInterface Resolves to OAuthAppInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $iamV1AccountVendorOauthAppUpdateRequest))->then(
+            function (Response $response): OAuthAppInstance {
+                return new OAuthAppInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

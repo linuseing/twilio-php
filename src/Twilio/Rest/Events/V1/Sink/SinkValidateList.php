@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Events\V1\Sink;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,6 +60,16 @@ class SinkValidateList extends ListResource
      */
     private function _create(string $testId): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $testId));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $testId): array
+    {
         
         $data = Values::of([
             'TestId' =>
@@ -66,7 +77,7 @@ class SinkValidateList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -111,6 +122,26 @@ class SinkValidateList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SinkValidateInstance asynchronously
+     *
+     * @param string $testId A 34 character string that uniquely identifies the test event for a Sink being validated.
+     * @return PromiseInterface Resolves to SinkValidateInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $testId): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $testId))->then(
+            function (Response $response): SinkValidateInstance {
+                return new SinkValidateInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

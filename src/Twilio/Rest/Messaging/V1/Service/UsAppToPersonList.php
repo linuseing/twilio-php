@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -78,6 +79,16 @@ class UsAppToPersonList extends ListResource
      */
     private function _create(string $brandRegistrationSid, string $description, string $messageFlow, array $messageSamples, string $usAppToPersonUsecase, bool $hasEmbeddedLinks, bool $hasEmbeddedPhone, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $brandRegistrationSid,  $description,  $messageFlow, $messageSamples,  $usAppToPersonUsecase,  $hasEmbeddedLinks,  $hasEmbeddedPhone, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $brandRegistrationSid, string $description, string $messageFlow, array $messageSamples, string $usAppToPersonUsecase, bool $hasEmbeddedLinks, bool $hasEmbeddedPhone, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -121,7 +132,7 @@ class UsAppToPersonList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'X-Twilio-Api-Version' => $options['xTwilioApiVersion']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -192,6 +203,33 @@ class UsAppToPersonList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the UsAppToPersonInstance asynchronously
+     *
+     * @param string $brandRegistrationSid A2P Brand Registration SID
+     * @param string $description A short description of what this SMS campaign does. Min length: 40 characters. Max length: 4096 characters.
+     * @param string $messageFlow Required for all Campaigns. Details around how a consumer opts-in to their campaign, therefore giving consent to receive their messages. If multiple opt-in methods can be used for the same campaign, they must all be listed. 40 character minimum. 2048 character maximum.
+     * @param string[] $messageSamples An array of sample message strings, min two and max five. Min length for each sample: 20 chars. Max length for each sample: 1024 chars.
+     * @param string $usAppToPersonUsecase A2P Campaign Use Case. Examples: [ 2FA, EMERGENCY, MARKETING..]
+     * @param bool $hasEmbeddedLinks Indicates that this SMS campaign will send messages that contain links.
+     * @param bool $hasEmbeddedPhone Indicates that this SMS campaign will send messages that contain phone numbers.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UsAppToPersonInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $brandRegistrationSid, string $description, string $messageFlow, array $messageSamples, string $usAppToPersonUsecase, bool $hasEmbeddedLinks, bool $hasEmbeddedPhone, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $brandRegistrationSid,  $description,  $messageFlow, $messageSamples,  $usAppToPersonUsecase,  $hasEmbeddedLinks,  $hasEmbeddedPhone, $options))->then(
+            function (Response $response): UsAppToPersonInstance {
+                return new UsAppToPersonInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['messagingServiceSid']
+                );
+            }
         );
     }
 

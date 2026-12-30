@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Routes\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -67,9 +68,19 @@ class IsoCountryCodeContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -117,6 +128,26 @@ class IsoCountryCodeContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the RoutesV3ShortCodeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RoutesV3ShortCodeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): RoutesV3ShortCodeInstance {
+                return new RoutesV3ShortCodeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['isoCountryCode'],
+                    $this->solution['shortCode']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -129,6 +160,16 @@ class IsoCountryCodeContext extends InstanceContext
      */
     private function _update(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -140,7 +181,7 @@ class IsoCountryCodeContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -187,6 +228,27 @@ class IsoCountryCodeContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the RoutesV3ShortCodeInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RoutesV3ShortCodeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($options))->then(
+            function (Response $response): RoutesV3ShortCodeInstance {
+                return new RoutesV3ShortCodeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['isoCountryCode'],
+                    $this->solution['shortCode']
+                );
+            }
         );
     }
 

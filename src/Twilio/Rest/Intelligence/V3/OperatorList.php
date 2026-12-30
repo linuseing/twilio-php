@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,12 +59,22 @@ class OperatorList extends ListResource
      */
     private function _create(LanguageOperator $languageOperator): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $languageOperator));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(LanguageOperator $languageOperator): array
+    {
         
         $uri = '/ControlPlane/Operators';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $languageOperator->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class OperatorList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateOperator201ResponseInstance asynchronously
+     *
+     * @param LanguageOperator $languageOperator Create Language Operator request
+     * @return PromiseInterface Resolves to CreateOperator201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(LanguageOperator $languageOperator): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $languageOperator))->then(
+            function (Response $response): CreateOperator201ResponseInstance {
+                return new CreateOperator201ResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

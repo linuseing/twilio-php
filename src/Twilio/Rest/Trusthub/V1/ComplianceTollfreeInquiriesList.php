@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trusthub\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -56,6 +57,16 @@ class ComplianceTollfreeInquiriesList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _create(string $tollfreePhoneNumber, string $notificationEmail, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_createRequest( $tollfreePhoneNumber,  $notificationEmail, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $tollfreePhoneNumber, string $notificationEmail, array $options = []): array
     {
         
         $options = new Values($options);
@@ -140,7 +151,7 @@ class ComplianceTollfreeInquiriesList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -187,6 +198,27 @@ class ComplianceTollfreeInquiriesList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ComplianceTollfreeInquiriesInstance asynchronously
+     *
+     * @param string $tollfreePhoneNumber The Tollfree phone number to be verified
+     * @param string $notificationEmail The email address to receive the notification about the verification result.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ComplianceTollfreeInquiriesInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $tollfreePhoneNumber, string $notificationEmail, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $tollfreePhoneNumber,  $notificationEmail, $options))->then(
+            function (Response $response): ComplianceTollfreeInquiriesInstance {
+                return new ComplianceTollfreeInquiriesInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

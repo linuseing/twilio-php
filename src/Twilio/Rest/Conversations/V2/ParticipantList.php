@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,13 +59,23 @@ class ParticipantList extends ListResource
      */
     private function _create(string $conversationId, ?CreateParticipantInConversationRequest $createParticipantInConversationRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($conversationId, $createParticipantInConversationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $conversationId, ?CreateParticipantInConversationRequest $createParticipantInConversationRequest = null): array
+    {
         
         $uri = '/Conversations/' . \rawurlencode($conversationId)
         .'/Participants';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createParticipantInConversationRequest ? $createParticipantInConversationRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -107,6 +118,27 @@ class ParticipantList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ListParticipantByConversation200ResponseParticipantsInstance asynchronously
+     *
+     * @param string $conversationId
+     * @param ?CreateParticipantInConversationRequest $createParticipantInConversationRequest
+     * @return PromiseInterface Resolves to ListParticipantByConversation200ResponseParticipantsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $conversationId, ?CreateParticipantInConversationRequest $createParticipantInConversationRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($conversationId, $createParticipantInConversationRequest))->then(
+            function (Response $response) use ($conversationId): ListParticipantByConversation200ResponseParticipantsInstance {
+                return new ListParticipantByConversation200ResponseParticipantsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $conversationId
+                );
+            }
         );
     }
 

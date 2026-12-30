@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\Interaction\InteractionChannel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -90,6 +91,18 @@ class InteractionChannelParticipantInstance extends InstanceResource
     {
 
         return $this->proxy()->update($status);
+    }
+
+    /**
+     * Update the InteractionChannelParticipantInstance asynchronously
+     *
+     * @param string $status
+     * @return PromiseInterface Resolves to InteractionChannelParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $status): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($status);
     }
 
     /**

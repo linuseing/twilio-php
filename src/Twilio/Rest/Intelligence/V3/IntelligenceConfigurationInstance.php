@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -95,6 +96,17 @@ class IntelligenceConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CreateConfiguration201ResponseInstance
      *
      * @return CreateConfiguration201ResponseInstance Fetched CreateConfiguration201ResponseInstance
@@ -104,6 +116,17 @@ class IntelligenceConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CreateConfiguration201ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CreateConfiguration201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -117,6 +140,18 @@ class IntelligenceConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->update($updateConfigurationRequest);
+    }
+
+    /**
+     * Update the CreateConfiguration201ResponseInstance asynchronously
+     *
+     * @param UpdateConfigurationRequest $updateConfigurationRequest
+     * @return PromiseInterface Resolves to CreateConfiguration201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(UpdateConfigurationRequest $updateConfigurationRequest): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($updateConfigurationRequest);
     }
 
     /**

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -113,6 +114,18 @@ class ListConfiguration200ResponseConfigurationsInstance extends InstanceResourc
     }
 
     /**
+     * Delete the CreateConfiguration202ResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateConfiguration202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync($options);
+    }
+
+    /**
      * Fetch the ListConfiguration200ResponseConfigurationsInstance
      *
      * @return ListConfiguration200ResponseConfigurationsInstance Fetched ListConfiguration200ResponseConfigurationsInstance
@@ -122,6 +135,17 @@ class ListConfiguration200ResponseConfigurationsInstance extends InstanceResourc
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ListConfiguration200ResponseConfigurationsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ListConfiguration200ResponseConfigurationsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -138,6 +162,18 @@ class ListConfiguration200ResponseConfigurationsInstance extends InstanceResourc
     }
 
     /**
+     * Patch the CreateConfiguration202ResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateConfiguration202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($options);
+    }
+
+    /**
      * Update the CreateConfiguration202ResponseInstance
      *
      * @param array|Options $options Optional Arguments
@@ -148,6 +184,18 @@ class ListConfiguration200ResponseConfigurationsInstance extends InstanceResourc
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the CreateConfiguration202ResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateConfiguration202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

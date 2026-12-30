@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -62,11 +63,21 @@ class RuleContext extends InstanceContext
      */
     private function _delete(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -112,6 +123,26 @@ class RuleContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the RuleOperationResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RuleOperationResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest($options))->then(
+            function (Response $response): RuleOperationResponseInstance {
+                return new RuleOperationResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['ruleId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -122,9 +153,19 @@ class RuleContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -168,6 +209,25 @@ class RuleContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the RuleInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RuleInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): RuleInstance {
+                return new RuleInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['ruleId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -181,12 +241,22 @@ class RuleContext extends InstanceContext
      */
     private function _patch(PatchRule $patchRule, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $patchRule, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(PatchRule $patchRule, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
         $data = $patchRule->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -233,6 +303,27 @@ class RuleContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the RuleOperationResponseInstance asynchronously
+     *
+     * @param PatchRule $patchRule
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RuleOperationResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchRule $patchRule, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $patchRule, $options))->then(
+            function (Response $response): RuleOperationResponseInstance {
+                return new RuleOperationResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['ruleId']
+                );
+            }
         );
     }
 

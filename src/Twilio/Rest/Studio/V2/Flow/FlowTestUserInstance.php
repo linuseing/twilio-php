@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Studio\V2\Flow;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -82,6 +83,17 @@ class FlowTestUserInstance extends InstanceResource
     }
 
     /**
+     * Fetch the FlowTestUserInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to FlowTestUserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the FlowTestUserInstance
      *
      * @param string[] $testUsers List of test user identities that can test draft versions of the flow.
@@ -92,6 +104,18 @@ class FlowTestUserInstance extends InstanceResource
     {
 
         return $this->proxy()->update($testUsers);
+    }
+
+    /**
+     * Update the FlowTestUserInstance asynchronously
+     *
+     * @param string[] $testUsers List of test user identities that can test draft versions of the flow.
+     * @return PromiseInterface Resolves to FlowTestUserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $testUsers): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($testUsers);
     }
 
     /**

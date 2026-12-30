@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Studio\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -70,9 +71,19 @@ class FlowContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -108,6 +119,21 @@ class FlowContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the FlowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -118,9 +144,19 @@ class FlowContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -161,6 +197,25 @@ class FlowContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the FlowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to FlowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): FlowInstance {
+                return new FlowInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

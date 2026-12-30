@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\Plugin;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -68,6 +69,16 @@ class PluginVersionsList extends ListResource
      */
     private function _create(string $version, string $pluginUrl, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $version,  $pluginUrl, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $version, string $pluginUrl, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -87,7 +98,7 @@ class PluginVersionsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Flex-Metadata' => $options['flexMetadata']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -138,6 +149,28 @@ class PluginVersionsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the PluginVersionsInstance asynchronously
+     *
+     * @param string $version The Flex Plugin Version's version.
+     * @param string $pluginUrl The URL of the Flex Plugin Version bundle
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PluginVersionsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $version, string $pluginUrl, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $version,  $pluginUrl, $options))->then(
+            function (Response $response): PluginVersionsInstance {
+                return new PluginVersionsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['pluginSid']
+                );
+            }
         );
     }
 

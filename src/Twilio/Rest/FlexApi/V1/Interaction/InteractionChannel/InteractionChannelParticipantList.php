@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\Interaction\InteractionChannel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -75,6 +76,16 @@ class InteractionChannelParticipantList extends ListResource
      */
     private function _create(string $type, array $mediaProperties, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $type,  $mediaProperties, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $type, array $mediaProperties, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -88,7 +99,7 @@ class InteractionChannelParticipantList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -143,6 +154,29 @@ class InteractionChannelParticipantList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the InteractionChannelParticipantInstance asynchronously
+     *
+     * @param string $type
+     * @param array $mediaProperties JSON representing the Media Properties for the new Participant.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InteractionChannelParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $type, array $mediaProperties, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $type,  $mediaProperties, $options))->then(
+            function (Response $response): InteractionChannelParticipantInstance {
+                return new InteractionChannelParticipantInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['interactionSid'],
+                    $this->solution['channelSid']
+                );
+            }
         );
     }
 

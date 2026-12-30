@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class RuleList extends ListResource
      */
     private function _create(PostRule $postRule, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $postRule, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(PostRule $postRule, array $options = []): array
+    {
         
         $uri = '/Webhooks/Rules';
         
@@ -66,7 +77,7 @@ class RuleList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
         $data = $postRule->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -109,6 +120,26 @@ class RuleList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the RuleOperationResponseInstance asynchronously
+     *
+     * @param PostRule $postRule
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RuleOperationResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(PostRule $postRule, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $postRule, $options))->then(
+            function (Response $response): RuleOperationResponseInstance {
+                return new RuleOperationResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

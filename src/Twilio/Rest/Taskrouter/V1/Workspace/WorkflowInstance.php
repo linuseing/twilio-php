@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Taskrouter\V1\Workspace;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -113,6 +114,17 @@ class WorkflowInstance extends InstanceResource
     }
 
     /**
+     * Delete the WorkflowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the WorkflowInstance
      *
      * @return WorkflowInstance Fetched WorkflowInstance
@@ -122,6 +134,17 @@ class WorkflowInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the WorkflowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to WorkflowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -135,6 +158,18 @@ class WorkflowInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the WorkflowInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to WorkflowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

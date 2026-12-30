@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -54,6 +55,16 @@ class WebChannelsList extends ListResource
      */
     private function _create(string $addressSid, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $addressSid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $addressSid, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -71,7 +82,7 @@ class WebChannelsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Ui-Version' => $options['uiVersion']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -114,6 +125,26 @@ class WebChannelsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the WebChannelsInstance asynchronously
+     *
+     * @param string $addressSid The SID of the Conversations Address. See [Address Configuration Resource](https://www.twilio.com/docs/conversations/api/address-configuration-resource) for configuration details. When a conversation is created on the Flex backend, the callback URL will be set to the corresponding Studio Flow SID or webhook URL in your address configuration.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to WebChannelsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $addressSid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $addressSid, $options))->then(
+            function (Response $response): WebChannelsInstance {
+                return new WebChannelsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -84,6 +85,17 @@ class LinkshorteningMessagingServiceInstance extends InstanceResource
     }
 
     /**
+     * Create the LinkshorteningMessagingServiceInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to LinkshorteningMessagingServiceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
+    }
+
+    /**
      * Delete the LinkshorteningMessagingServiceInstance
      *
      * @return bool True if delete succeeds, false otherwise
@@ -93,6 +105,17 @@ class LinkshorteningMessagingServiceInstance extends InstanceResource
     {
 
         return $this->proxy()->delete();
+    }
+
+    /**
+     * Delete the LinkshorteningMessagingServiceInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
     }
 
     /**

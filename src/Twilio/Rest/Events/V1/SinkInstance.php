@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Events\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -100,6 +101,17 @@ class SinkInstance extends InstanceResource
     }
 
     /**
+     * Delete the SinkInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SinkInstance
      *
      * @return SinkInstance Fetched SinkInstance
@@ -109,6 +121,17 @@ class SinkInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SinkInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SinkInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -122,6 +145,18 @@ class SinkInstance extends InstanceResource
     {
 
         return $this->proxy()->update($description);
+    }
+
+    /**
+     * Update the SinkInstance asynchronously
+     *
+     * @param string $description A human readable description for the Sink **This value should not contain PII.**
+     * @return PromiseInterface Resolves to SinkInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $description): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($description);
     }
 
     /**

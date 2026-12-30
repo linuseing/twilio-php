@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -53,6 +54,16 @@ class BulkConsentsList extends ListResource
      */
     private function _create(array $items): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($items));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(array $items): array
+    {
         
         $data = Values::of([
             'Items' =>
@@ -60,7 +71,7 @@ class BulkConsentsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -101,6 +112,25 @@ class BulkConsentsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BulkConsentsInstance asynchronously
+     *
+     * @param array[] $items This is a list of objects that describes a contact's opt-in status. Each object contains the following fields: `contact_id`, which must be a string representing phone number in [E.164 format](https://www.twilio.com/docs/glossary/what-e164); `correlation_id`, a unique 32-character UUID used to uniquely map the request item with the response item; `sender_id`, which can be either a valid messaging service SID or a from phone number; `status`, a string representing the consent status. Can be one of [`opt-in`, `opt-out`]; `source`, a string indicating the medium through which the consent was collected. Can be one of [`website`, `offline`, `opt-in-message`, `opt-out-message`, `others`]; `date_of_consent`, an optional datetime string field in ISO-8601 format that captures the exact date and time when the user gave or revoked consent. If not provided, it will be empty.
+     * @return PromiseInterface Resolves to BulkConsentsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(array $items): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($items))->then(
+            function (Response $response): BulkConsentsInstance {
+                return new BulkConsentsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

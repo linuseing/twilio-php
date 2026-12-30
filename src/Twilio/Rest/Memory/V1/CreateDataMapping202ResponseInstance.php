@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -85,6 +86,17 @@ class CreateDataMapping202ResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteDataMapping202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteDataMapping202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the DataMappingInstance
      *
      * @return DataMappingInstance Fetched DataMappingInstance
@@ -94,6 +106,17 @@ class CreateDataMapping202ResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the DataMappingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DataMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -108,6 +131,19 @@ class CreateDataMapping202ResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($dataMappingCore, $options);
+    }
+
+    /**
+     * Patch the PatchDataMapping202ResponseInstance asynchronously
+     *
+     * @param DataMappingCore $dataMappingCore
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PatchDataMapping202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(DataMappingCore $dataMappingCore, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($dataMappingCore, $options);
     }
 
     /**

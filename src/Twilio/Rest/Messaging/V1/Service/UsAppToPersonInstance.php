@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -140,6 +141,17 @@ class UsAppToPersonInstance extends InstanceResource
     }
 
     /**
+     * Delete the UsAppToPersonInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the UsAppToPersonInstance
      *
      * @param array|Options $options Optional Arguments
@@ -150,6 +162,18 @@ class UsAppToPersonInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch($options);
+    }
+
+    /**
+     * Fetch the UsAppToPersonInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UsAppToPersonInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync($options);
     }
 
     /**
@@ -170,6 +194,25 @@ class UsAppToPersonInstance extends InstanceResource
     {
 
         return $this->proxy()->update($hasEmbeddedLinks, $hasEmbeddedPhone, $messageSamples, $messageFlow, $description, $ageGated, $directLending, $options);
+    }
+
+    /**
+     * Update the UsAppToPersonInstance asynchronously
+     *
+     * @param bool $hasEmbeddedLinks Indicates that this SMS campaign will send messages that contain links.
+     * @param bool $hasEmbeddedPhone Indicates that this SMS campaign will send messages that contain phone numbers.
+     * @param string[] $messageSamples An array of sample message strings, min two and max five. Min length for each sample: 20 chars. Max length for each sample: 1024 chars.
+     * @param string $messageFlow Required for all Campaigns. Details around how a consumer opts-in to their campaign, therefore giving consent to receive their messages. If multiple opt-in methods can be used for the same campaign, they must all be listed. 40 character minimum. 2048 character maximum.
+     * @param string $description A short description of what this SMS campaign does. Min length: 40 characters. Max length: 4096 characters.
+     * @param bool $ageGated A boolean that specifies whether campaign requires age gate for federally legal content.
+     * @param bool $directLending A boolean that specifies whether campaign allows direct lending or not.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UsAppToPersonInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $hasEmbeddedLinks, bool $hasEmbeddedPhone, array $messageSamples, string $messageFlow, string $description, bool $ageGated, bool $directLending, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($hasEmbeddedLinks, $hasEmbeddedPhone, $messageSamples, $messageFlow, $description, $ageGated, $directLending, $options);
     }
 
     /**

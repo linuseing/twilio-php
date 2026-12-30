@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -53,6 +54,16 @@ class MessagingGeopermissionsList extends ListResource
      */
     private function _fetch(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -62,7 +73,7 @@ class MessagingGeopermissionsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -104,6 +115,25 @@ class MessagingGeopermissionsList extends ListResource
         );
     }
 
+    /**
+     * Fetch the MessagingGeopermissionsInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($options))->then(
+            function (Response $response): MessagingGeopermissionsInstance {
+                return new MessagingGeopermissionsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -115,6 +145,16 @@ class MessagingGeopermissionsList extends ListResource
      */
     private function _update(array $permissions): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($permissions));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(array $permissions): array
+    {
         
         $data = Values::of([
             'Permissions' =>
@@ -122,7 +162,7 @@ class MessagingGeopermissionsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "update");
+        return ['PATCH', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -163,6 +203,25 @@ class MessagingGeopermissionsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the MessagingGeopermissionsInstance asynchronously
+     *
+     * @param array[] $permissions A list of objects where each object represents the Geo Permission to be updated. Each object contains the following fields: `country_code`, unique code for each country of Geo Permission; `type`, permission type of the Geo Permission i.e. country; `enabled`, configure true for enabling the Geo Permission, false for disabling the Geo Permission.
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $permissions): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($permissions))->then(
+            function (Response $response): MessagingGeopermissionsInstance {
+                return new MessagingGeopermissionsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

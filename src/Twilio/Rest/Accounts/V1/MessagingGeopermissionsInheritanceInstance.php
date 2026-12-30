@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -76,6 +77,17 @@ class MessagingGeopermissionsInheritanceInstance extends InstanceResource
     }
 
     /**
+     * Fetch the MessagingGeopermissionsInheritanceInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInheritanceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the MessagingGeopermissionsInheritanceInstance
      *
      * @param UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest
@@ -86,6 +98,18 @@ class MessagingGeopermissionsInheritanceInstance extends InstanceResource
     {
 
         return $this->proxy()->update($updateMessagingGeopermissionsInheritanceRequest);
+    }
+
+    /**
+     * Update the MessagingGeopermissionsInheritanceInstance asynchronously
+     *
+     * @param UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInheritanceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($updateMessagingGeopermissionsInheritanceRequest);
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Supersim\V1\NetworkAccessProfile;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -63,6 +64,16 @@ class NetworkAccessProfileNetworkList extends ListResource
      */
     private function _create(string $network): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $network));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $network): array
+    {
         
         $data = Values::of([
             'Network' =>
@@ -70,7 +81,7 @@ class NetworkAccessProfileNetworkList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -115,6 +126,26 @@ class NetworkAccessProfileNetworkList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the NetworkAccessProfileNetworkInstance asynchronously
+     *
+     * @param string $network The SID of the Network resource to be added to the Network Access Profile resource.
+     * @return PromiseInterface Resolves to NetworkAccessProfileNetworkInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $network): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $network))->then(
+            function (Response $response): NetworkAccessProfileNetworkInstance {
+                return new NetworkAccessProfileNetworkInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['networkAccessProfileSid']
+                );
+            }
         );
     }
 

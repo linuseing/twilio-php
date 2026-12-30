@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Events\V1\Subscription;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -65,6 +66,16 @@ class SubscribedEventList extends ListResource
      */
     private function _create(string $type, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $type, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $type, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -76,7 +87,7 @@ class SubscribedEventList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class SubscribedEventList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SubscribedEventInstance asynchronously
+     *
+     * @param string $type Type of event being subscribed to.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SubscribedEventInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $type, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $type, $options))->then(
+            function (Response $response): SubscribedEventInstance {
+                return new SubscribedEventInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['subscriptionSid']
+                );
+            }
         );
     }
 

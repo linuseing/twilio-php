@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,10 +52,20 @@ class ReportList extends ListResource
      */
     private function _create(?InsightsV2CreateAccountReportRequest $insightsV2CreateAccountReportRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($insightsV2CreateAccountReportRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?InsightsV2CreateAccountReportRequest $insightsV2CreateAccountReportRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $insightsV2CreateAccountReportRequest ? $insightsV2CreateAccountReportRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -93,6 +104,25 @@ class ReportList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ReportInstance asynchronously
+     *
+     * @param ?InsightsV2CreateAccountReportRequest $insightsV2CreateAccountReportRequest
+     * @return PromiseInterface Resolves to ReportInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?InsightsV2CreateAccountReportRequest $insightsV2CreateAccountReportRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($insightsV2CreateAccountReportRequest))->then(
+            function (Response $response): ReportInstance {
+                return new ReportInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

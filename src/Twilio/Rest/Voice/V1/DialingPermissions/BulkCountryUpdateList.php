@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V1\DialingPermissions;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,6 +53,16 @@ class BulkCountryUpdateList extends ListResource
      */
     private function _create(string $updateRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $updateRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $updateRequest): array
+    {
         
         $data = Values::of([
             'UpdateRequest' =>
@@ -59,7 +70,7 @@ class BulkCountryUpdateList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -100,6 +111,25 @@ class BulkCountryUpdateList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BulkCountryUpdateInstance asynchronously
+     *
+     * @param string $updateRequest URL encoded JSON array of update objects. example : `[ { \\\"iso_code\\\": \\\"GB\\\", \\\"low_risk_numbers_enabled\\\": \\\"true\\\", \\\"high_risk_special_numbers_enabled\\\":\\\"true\\\", \\\"high_risk_tollfraud_numbers_enabled\\\": \\\"false\\\" } ]`
+     * @return PromiseInterface Resolves to BulkCountryUpdateInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $updateRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $updateRequest))->then(
+            function (Response $response): BulkCountryUpdateInstance {
+                return new BulkCountryUpdateInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

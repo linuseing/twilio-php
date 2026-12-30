@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -55,6 +56,16 @@ class QueryList extends ListResource
      */
     private function _create(InsightsQueryRequest $insightsQueryRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $insightsQueryRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(InsightsQueryRequest $insightsQueryRequest, array $options = []): array
+    {
         
         $uri = '/InsightsDomains/Conversations/Query';
         
@@ -67,7 +78,7 @@ class QueryList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $insightsQueryRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, $params, $data, $headers, "create");
+        return ['POST', $uri, $params, $data, $headers, "create"];
     }
 
     /**
@@ -113,6 +124,26 @@ class QueryList extends ListResource
         );
     }
 
+    /**
+     * Create the InsightsQueryResponseInstance asynchronously
+     *
+     * @param InsightsQueryRequest $insightsQueryRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQueryResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(InsightsQueryRequest $insightsQueryRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $insightsQueryRequest, $options))->then(
+            function (Response $response): InsightsQueryResponseInstance {
+                return new InsightsQueryResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -124,6 +155,16 @@ class QueryList extends ListResource
      */
     private function _fetch(string $pageToken): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest( $pageToken));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(string $pageToken): array
+    {
         
         $uri = '/InsightsDomains/Conversations/Query';
         
@@ -133,7 +174,7 @@ class QueryList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $uri, $params, [], $headers, "fetch");
+        return ['GET', $uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -174,6 +215,25 @@ class QueryList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the InsightsQueryResponseInstance asynchronously
+     *
+     * @param string $pageToken Pagination token
+     * @return PromiseInterface Resolves to InsightsQueryResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(string $pageToken): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest( $pageToken))->then(
+            function (Response $response): InsightsQueryResponseInstance {
+                return new InsightsQueryResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

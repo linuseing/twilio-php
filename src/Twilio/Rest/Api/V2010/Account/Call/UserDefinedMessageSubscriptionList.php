@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Call;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -67,6 +68,16 @@ class UserDefinedMessageSubscriptionList extends ListResource
      */
     private function _create(string $callback, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $callback, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $callback, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -80,7 +91,7 @@ class UserDefinedMessageSubscriptionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -129,6 +140,28 @@ class UserDefinedMessageSubscriptionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the UserDefinedMessageSubscriptionInstance asynchronously
+     *
+     * @param string $callback The URL we should call using the `method` to send user defined events to your application. URLs must contain a valid hostname (underscores are not permitted).
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UserDefinedMessageSubscriptionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $callback, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $callback, $options))->then(
+            function (Response $response): UserDefinedMessageSubscriptionInstance {
+                return new UserDefinedMessageSubscriptionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['callSid']
+                );
+            }
         );
     }
 

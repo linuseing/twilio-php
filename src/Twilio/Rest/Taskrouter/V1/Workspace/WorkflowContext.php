@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Taskrouter\V1\Workspace;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -81,9 +82,19 @@ class WorkflowContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -121,6 +132,21 @@ class WorkflowContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the WorkflowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -132,9 +158,19 @@ class WorkflowContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -182,6 +218,26 @@ class WorkflowContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the WorkflowInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to WorkflowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): WorkflowInstance {
+                return new WorkflowInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['workspaceSid'],
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -193,6 +249,16 @@ class WorkflowContext extends InstanceContext
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _update(array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_updateRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(array $options = []): array
     {
         
         $options = new Values($options);
@@ -213,7 +279,7 @@ class WorkflowContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -260,6 +326,27 @@ class WorkflowContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the WorkflowInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to WorkflowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($options))->then(
+            function (Response $response): WorkflowInstance {
+                return new WorkflowInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['workspaceSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -97,6 +98,17 @@ class QueryJobStatusResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the QueryJobStatusResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to QueryJobStatusResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the QueryJobStatusResponseInstance
      *
      * @return QueryJobStatusResponseInstance Fetched QueryJobStatusResponseInstance
@@ -106,6 +118,17 @@ class QueryJobStatusResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the QueryJobStatusResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to QueryJobStatusResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

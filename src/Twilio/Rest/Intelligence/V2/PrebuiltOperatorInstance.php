@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -98,6 +99,17 @@ class PrebuiltOperatorInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the PrebuiltOperatorInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to PrebuiltOperatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

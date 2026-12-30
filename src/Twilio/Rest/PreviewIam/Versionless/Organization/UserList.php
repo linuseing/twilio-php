@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\PreviewIam\Versionless\Organization;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -64,10 +65,20 @@ class UserList extends ListResource
      */
     private function _create(ScimUser $scimUser): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $scimUser));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(ScimUser $scimUser): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/scim+json' ]);
         $data = $scimUser->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -112,6 +123,26 @@ class UserList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the UserInstance asynchronously
+     *
+     * @param ScimUser $scimUser
+     * @return PromiseInterface Resolves to UserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(ScimUser $scimUser): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $scimUser))->then(
+            function (Response $response): UserInstance {
+                return new UserInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['organizationSid']
+                );
+            }
         );
     }
 

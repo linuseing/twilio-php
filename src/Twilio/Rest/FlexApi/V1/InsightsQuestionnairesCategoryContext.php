@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -60,11 +61,21 @@ class InsightsQuestionnairesCategoryContext extends InstanceContext
      */
     private function _delete(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' , 'Authorization' => $options['authorization']]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -102,6 +113,22 @@ class InsightsQuestionnairesCategoryContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the InsightsQuestionnairesCategoryInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest($options))->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -115,6 +142,16 @@ class InsightsQuestionnairesCategoryContext extends InstanceContext
      */
     private function _update(string $name, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $name, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $name, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -124,7 +161,7 @@ class InsightsQuestionnairesCategoryContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Authorization' => $options['authorization']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -171,6 +208,27 @@ class InsightsQuestionnairesCategoryContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the InsightsQuestionnairesCategoryInstance asynchronously
+     *
+     * @param string $name The name of this category.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQuestionnairesCategoryInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $name, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $name, $options))->then(
+            function (Response $response): InsightsQuestionnairesCategoryInstance {
+                return new InsightsQuestionnairesCategoryInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['categorySid']
+                );
+            }
         );
     }
 

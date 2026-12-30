@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Queue;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -70,9 +71,19 @@ class MemberContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -122,6 +133,27 @@ class MemberContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the MemberInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MemberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): MemberInstance {
+                return new MemberInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['queueSid'],
+                    $this->solution['callSid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -136,6 +168,16 @@ class MemberContext extends InstanceContext
      */
     private function _update(string $url, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $url, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $url, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -147,7 +189,7 @@ class MemberContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -200,6 +242,29 @@ class MemberContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the MemberInstance asynchronously
+     *
+     * @param string $url The absolute URL of the Queue resource.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MemberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $url, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $url, $options))->then(
+            function (Response $response): MemberInstance {
+                return new MemberInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['queueSid'],
+                    $this->solution['callSid']
+                );
+            }
         );
     }
 

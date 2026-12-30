@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Sync\V1\Service\SyncMap;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -105,6 +106,18 @@ class SyncMapItemInstance extends InstanceResource
     }
 
     /**
+     * Delete the SyncMapItemInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync($options);
+    }
+
+    /**
      * Fetch the SyncMapItemInstance
      *
      * @return SyncMapItemInstance Fetched SyncMapItemInstance
@@ -114,6 +127,17 @@ class SyncMapItemInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SyncMapItemInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SyncMapItemInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -127,6 +151,18 @@ class SyncMapItemInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the SyncMapItemInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SyncMapItemInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

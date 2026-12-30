@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -89,6 +90,17 @@ class SourceIpMappingInstance extends InstanceResource
     }
 
     /**
+     * Delete the SourceIpMappingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SourceIpMappingInstance
      *
      * @return SourceIpMappingInstance Fetched SourceIpMappingInstance
@@ -98,6 +110,17 @@ class SourceIpMappingInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SourceIpMappingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SourceIpMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -111,6 +134,18 @@ class SourceIpMappingInstance extends InstanceResource
     {
 
         return $this->proxy()->update($sipDomainSid);
+    }
+
+    /**
+     * Update the SourceIpMappingInstance asynchronously
+     *
+     * @param string $sipDomainSid The SID of the SIP Domain that the IP Record should be mapped to.
+     * @return PromiseInterface Resolves to SourceIpMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $sipDomainSid): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($sipDomainSid);
     }
 
     /**

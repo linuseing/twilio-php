@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -124,6 +125,17 @@ class BrandRegistrationInstance extends InstanceResource
     }
 
     /**
+     * Fetch the BrandRegistrationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to BrandRegistrationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the BrandRegistrationInstance
      *
      * @return BrandRegistrationInstance Updated BrandRegistrationInstance
@@ -133,6 +145,17 @@ class BrandRegistrationInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the BrandRegistrationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to BrandRegistrationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

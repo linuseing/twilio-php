@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Oauth\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -56,6 +57,16 @@ class TokenList extends ListResource
      */
     private function _create(string $grantType, string $clientId, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $grantType,  $clientId, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $grantType, string $clientId, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -79,7 +90,7 @@ class TokenList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -126,6 +137,27 @@ class TokenList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TokenInstance asynchronously
+     *
+     * @param string $grantType Grant type is a credential representing resource owner's authorization which can be used by client to obtain access token.
+     * @param string $clientId A 34 character string that uniquely identifies this OAuth App.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to TokenInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $grantType, string $clientId, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $grantType,  $clientId, $options))->then(
+            function (Response $response): TokenInstance {
+                return new TokenInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

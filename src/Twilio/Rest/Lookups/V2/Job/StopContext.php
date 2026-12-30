@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Lookups\V2\Job;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -58,9 +59,19 @@ class StopContext extends InstanceContext
      */
     private function _patch(): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('PATCH', $this->uri, [], [], $headers, "patch");
+        return ['PATCH', $this->uri, [], [], $headers, "patch"];
     }
 
     /**
@@ -101,6 +112,25 @@ class StopContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the StopInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to StopInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest())->then(
+            function (Response $response): StopInstance {
+                return new StopInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['jobSid']
+                );
+            }
         );
     }
 

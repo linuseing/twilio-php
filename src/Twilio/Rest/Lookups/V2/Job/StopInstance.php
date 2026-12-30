@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Lookups\V2\Job;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -92,6 +93,17 @@ class StopInstance extends InstanceResource
     {
 
         return $this->proxy()->patch();
+    }
+
+    /**
+     * Patch the StopInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to StopInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(): PromiseInterface
+    {
+        return $this->proxy()->patchAsync();
     }
 
     /**

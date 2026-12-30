@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -60,9 +61,19 @@ class CustomOperatorContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -98,6 +109,21 @@ class CustomOperatorContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the CustomOperatorInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -108,9 +134,19 @@ class CustomOperatorContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -154,6 +190,25 @@ class CustomOperatorContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the CustomOperatorInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CustomOperatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): CustomOperatorInstance {
+                return new CustomOperatorInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -169,6 +224,16 @@ class CustomOperatorContext extends InstanceContext
      */
     private function _update(string $friendlyName, array $config, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $friendlyName,  $config, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $friendlyName, array $config, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -180,7 +245,7 @@ class CustomOperatorContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -231,6 +296,28 @@ class CustomOperatorContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the CustomOperatorInstance asynchronously
+     *
+     * @param string $friendlyName A human-readable name of this resource, up to 64 characters.
+     * @param array $config Operator configuration, following the schema defined by the Operator Type.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CustomOperatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName, array $config, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $friendlyName,  $config, $options))->then(
+            function (Response $response): CustomOperatorInstance {
+                return new CustomOperatorInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class ContextList extends ListResource
      */
     private function _create(string $conversationId, ?CreateContextInConversationRequest $createContextInConversationRequest = null, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($conversationId, $createContextInConversationRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $conversationId, ?CreateContextInConversationRequest $createContextInConversationRequest = null, array $options = []): array
+    {
         
         $uri = '/Conversations/' . \rawurlencode($conversationId)
         .'/Contexts';
@@ -67,7 +78,7 @@ class ContextList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
         $data = $createContextInConversationRequest ? $createContextInConversationRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -112,6 +123,28 @@ class ContextList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateContextInConversation201ResponseInstance asynchronously
+     *
+     * @param string $conversationId
+     * @param ?CreateContextInConversationRequest $createContextInConversationRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateContextInConversation201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $conversationId, ?CreateContextInConversationRequest $createContextInConversationRequest = null, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($conversationId, $createContextInConversationRequest, $options))->then(
+            function (Response $response) use ($conversationId): CreateContextInConversation201ResponseInstance {
+                return new CreateContextInConversation201ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $conversationId
+                );
+            }
         );
     }
 

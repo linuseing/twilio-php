@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Studio\V2\Flow;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -102,6 +103,17 @@ class FlowRevisionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the FlowRevisionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to FlowRevisionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Lookups\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -88,6 +89,17 @@ class BucketInstance extends InstanceResource
     }
 
     /**
+     * Delete the BucketInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the BucketInstance
      *
      * @return BucketInstance Fetched BucketInstance
@@ -100,6 +112,17 @@ class BucketInstance extends InstanceResource
     }
 
     /**
+     * Fetch the BucketInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to BucketInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the BucketInstance
      *
      * @return BucketInstance Updated BucketInstance
@@ -109,6 +132,17 @@ class BucketInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the BucketInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to BucketInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

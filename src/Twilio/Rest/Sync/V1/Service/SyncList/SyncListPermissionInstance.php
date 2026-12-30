@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Sync\V1\Service\SyncList;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -96,6 +97,17 @@ class SyncListPermissionInstance extends InstanceResource
     }
 
     /**
+     * Delete the SyncListPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SyncListPermissionInstance
      *
      * @return SyncListPermissionInstance Fetched SyncListPermissionInstance
@@ -105,6 +117,17 @@ class SyncListPermissionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SyncListPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SyncListPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -120,6 +143,20 @@ class SyncListPermissionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($read, $write, $manage);
+    }
+
+    /**
+     * Update the SyncListPermissionInstance asynchronously
+     *
+     * @param bool $read Whether the identity can read the Sync List and its Items. Default value is `false`.
+     * @param bool $write Whether the identity can create, update, and delete Items in the Sync List. Default value is `false`.
+     * @param bool $manage Whether the identity can delete the Sync List. Default value is `false`.
+     * @return PromiseInterface Resolves to SyncListPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $read, bool $write, bool $manage): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($read, $write, $manage);
     }
 
     /**

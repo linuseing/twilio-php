@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -93,6 +94,19 @@ class RecordingSettingsInstance extends InstanceResource
     }
 
     /**
+     * Create the RecordingSettingsInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the resource and be shown to users in the console
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RecordingSettingsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->createAsync($friendlyName, $options);
+    }
+
+    /**
      * Fetch the RecordingSettingsInstance
      *
      * @return RecordingSettingsInstance Fetched RecordingSettingsInstance
@@ -102,6 +116,17 @@ class RecordingSettingsInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the RecordingSettingsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RecordingSettingsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

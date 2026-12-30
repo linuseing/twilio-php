@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -53,6 +54,16 @@ class BulkContactsList extends ListResource
      */
     private function _create(array $items): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($items));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(array $items): array
+    {
         
         $data = Values::of([
             'Items' =>
@@ -60,7 +71,7 @@ class BulkContactsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -101,6 +112,25 @@ class BulkContactsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BulkContactsInstance asynchronously
+     *
+     * @param array[] $items A list of objects where each object represents a contact's details. Each object includes the following fields: `contact_id`, which must be a string representing phone number in [E.164 format](https://www.twilio.com/docs/glossary/what-e164); `correlation_id`, a unique 32-character UUID that maps the response to the original request; `country_iso_code`, a string representing the country using the ISO format (e.g., US for the United States); and `zip_code`, a string representing the postal code.
+     * @return PromiseInterface Resolves to BulkContactsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(array $items): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($items))->then(
+            function (Response $response): BulkContactsInstance {
+                return new BulkContactsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

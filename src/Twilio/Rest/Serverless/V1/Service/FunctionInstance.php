@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Serverless\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -98,6 +99,17 @@ class FunctionInstance extends InstanceResource
     }
 
     /**
+     * Delete the FunctionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the FunctionInstance
      *
      * @return FunctionInstance Fetched FunctionInstance
@@ -107,6 +119,17 @@ class FunctionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the FunctionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to FunctionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -120,6 +143,18 @@ class FunctionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($friendlyName);
+    }
+
+    /**
+     * Update the FunctionInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the Function resource. It can be a maximum of 255 characters.
+     * @return PromiseInterface Resolves to FunctionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($friendlyName);
     }
 
     /**

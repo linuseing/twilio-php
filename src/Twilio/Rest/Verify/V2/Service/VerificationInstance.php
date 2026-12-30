@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -111,6 +112,17 @@ class VerificationInstance extends InstanceResource
     }
 
     /**
+     * Fetch the VerificationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to VerificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the VerificationInstance
      *
      * @param string $status
@@ -121,6 +133,18 @@ class VerificationInstance extends InstanceResource
     {
 
         return $this->proxy()->update($status);
+    }
+
+    /**
+     * Update the VerificationInstance asynchronously
+     *
+     * @param string $status
+     * @return PromiseInterface Resolves to VerificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $status): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($status);
     }
 
     /**

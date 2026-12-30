@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -91,6 +92,17 @@ class ConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->create();
+    }
+
+    /**
+     * Create the ConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
     }
 
     /**

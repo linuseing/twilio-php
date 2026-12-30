@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -60,6 +61,16 @@ class TranscriptionList extends ListResource
      */
     private function _create(CreateV3TranscriptionsRequest $createV3TranscriptionsRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $createV3TranscriptionsRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(CreateV3TranscriptionsRequest $createV3TranscriptionsRequest, array $options = []): array
+    {
         
         $uri = '/Transcriptions';
         
@@ -67,7 +78,7 @@ class TranscriptionList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
         $data = $createV3TranscriptionsRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,26 @@ class TranscriptionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the VoiceV3TranscriptionLongRunningOperation202ResponseInstance asynchronously
+     *
+     * @param CreateV3TranscriptionsRequest $createV3TranscriptionsRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to VoiceV3TranscriptionLongRunningOperation202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(CreateV3TranscriptionsRequest $createV3TranscriptionsRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $createV3TranscriptionsRequest, $options))->then(
+            function (Response $response): VoiceV3TranscriptionLongRunningOperation202ResponseInstance {
+                return new VoiceV3TranscriptionLongRunningOperation202ResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

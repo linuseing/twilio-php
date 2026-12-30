@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -65,6 +66,16 @@ class InsightsQuestionnairesQuestionList extends ListResource
      */
     private function _create(string $categorySid, string $question, string $answerSetId, bool $allowNa, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $categorySid,  $question,  $answerSetId,  $allowNa, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $categorySid, string $question, string $answerSetId, bool $allowNa, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -82,7 +93,7 @@ class InsightsQuestionnairesQuestionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Authorization' => $options['authorization']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -137,6 +148,29 @@ class InsightsQuestionnairesQuestionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the InsightsQuestionnairesQuestionInstance asynchronously
+     *
+     * @param string $categorySid The SID of the category
+     * @param string $question The question.
+     * @param string $answerSetId The answer_set for the question.
+     * @param bool $allowNa The flag to enable for disable NA for answer.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQuestionnairesQuestionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $categorySid, string $question, string $answerSetId, bool $allowNa, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $categorySid,  $question,  $answerSetId,  $allowNa, $options))->then(
+            function (Response $response): InsightsQuestionnairesQuestionInstance {
+                return new InsightsQuestionnairesQuestionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

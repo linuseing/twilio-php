@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Events\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -62,6 +63,16 @@ class SinkList extends ListResource
      */
     private function _create(string $description, array $sinkConfiguration, string $sinkType): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $description,  $sinkConfiguration,  $sinkType));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $description, array $sinkConfiguration, string $sinkType): array
+    {
         
         $data = Values::of([
             'Description' =>
@@ -73,7 +84,7 @@ class SinkList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -122,6 +133,27 @@ class SinkList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SinkInstance asynchronously
+     *
+     * @param string $description A human readable description for the Sink **This value should not contain PII.**
+     * @param array $sinkConfiguration The information required for Twilio to connect to the provided Sink encoded as JSON.
+     * @param string $sinkType
+     * @return PromiseInterface Resolves to SinkInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $description, array $sinkConfiguration, string $sinkType): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $description,  $sinkConfiguration,  $sinkType))->then(
+            function (Response $response): SinkInstance {
+                return new SinkInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

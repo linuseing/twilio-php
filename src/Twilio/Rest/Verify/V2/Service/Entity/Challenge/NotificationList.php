@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service\Entity\Challenge;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -73,6 +74,16 @@ class NotificationList extends ListResource
      */
     private function _create(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -82,7 +93,7 @@ class NotificationList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -133,6 +144,28 @@ class NotificationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the NotificationInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to NotificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($options))->then(
+            function (Response $response): NotificationInstance {
+                return new NotificationInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['identity'],
+                    $this->solution['challengeSid']
+                );
+            }
         );
     }
 

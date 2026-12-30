@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1\Room\Participant;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -98,6 +99,17 @@ class AnonymizeInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the AnonymizeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AnonymizeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

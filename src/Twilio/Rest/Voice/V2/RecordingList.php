@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,10 +52,20 @@ class RecordingList extends ListResource
      */
     private function _create(?VoiceV2ConfigurationRecordingRequest $voiceV2ConfigurationRecordingRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($voiceV2ConfigurationRecordingRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?VoiceV2ConfigurationRecordingRequest $voiceV2ConfigurationRecordingRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $voiceV2ConfigurationRecordingRequest ? $voiceV2ConfigurationRecordingRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -93,6 +104,25 @@ class RecordingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the RecordingInstance asynchronously
+     *
+     * @param ?VoiceV2ConfigurationRecordingRequest $voiceV2ConfigurationRecordingRequest
+     * @return PromiseInterface Resolves to RecordingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?VoiceV2ConfigurationRecordingRequest $voiceV2ConfigurationRecordingRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($voiceV2ConfigurationRecordingRequest))->then(
+            function (Response $response): RecordingInstance {
+                return new RecordingInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

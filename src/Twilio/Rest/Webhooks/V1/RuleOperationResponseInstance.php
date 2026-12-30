@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -84,6 +85,18 @@ class RuleOperationResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the RuleOperationResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RuleOperationResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync($options);
+    }
+
+    /**
      * Fetch the RuleInstance
      *
      * @return RuleInstance Fetched RuleInstance
@@ -93,6 +106,17 @@ class RuleOperationResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the RuleInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RuleInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -107,6 +131,19 @@ class RuleOperationResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($patchRule, $options);
+    }
+
+    /**
+     * Patch the RuleOperationResponseInstance asynchronously
+     *
+     * @param PatchRule $patchRule
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RuleOperationResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchRule $patchRule, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($patchRule, $options);
     }
 
     /**

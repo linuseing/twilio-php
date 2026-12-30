@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -72,9 +73,19 @@ class ConversationSummaryContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -126,6 +137,27 @@ class ConversationSummaryContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the DeleteProfileConversationSummary202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteProfileConversationSummary202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): DeleteProfileConversationSummary202ResponseInstance {
+                return new DeleteProfileConversationSummary202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['profileId'],
+                    $this->solution['summaryId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -138,9 +170,19 @@ class ConversationSummaryContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -192,6 +234,27 @@ class ConversationSummaryContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the SummaryInfoInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SummaryInfoInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): SummaryInfoInstance {
+                return new SummaryInfoInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['profileId'],
+                    $this->solution['summaryId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -206,10 +269,20 @@ class ConversationSummaryContext extends InstanceContext
      */
     private function _patch(SummaryCorePatch $summaryCorePatch): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $summaryCorePatch));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(SummaryCorePatch $summaryCorePatch): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $summaryCorePatch->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -262,6 +335,28 @@ class ConversationSummaryContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the PatchProfileConversationSummary202ResponseInstance asynchronously
+     *
+     * @param SummaryCorePatch $summaryCorePatch
+     * @return PromiseInterface Resolves to PatchProfileConversationSummary202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(SummaryCorePatch $summaryCorePatch): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $summaryCorePatch))->then(
+            function (Response $response): PatchProfileConversationSummary202ResponseInstance {
+                return new PatchProfileConversationSummary202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['profileId'],
+                    $this->solution['summaryId']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Knowledge\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -83,6 +84,17 @@ class CreateKnowledgeBase202ResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteKnowledgeBase202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteKnowledgeBase202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the KnowledgeBaseInstance
      *
      * @return KnowledgeBaseInstance Fetched KnowledgeBaseInstance
@@ -92,6 +104,17 @@ class CreateKnowledgeBase202ResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the KnowledgeBaseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to KnowledgeBaseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -106,6 +129,19 @@ class CreateKnowledgeBase202ResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->update($updateKnowledgeBaseRequest, $options);
+    }
+
+    /**
+     * Update the UpdateKnowledgeBase202ResponseInstance asynchronously
+     *
+     * @param UpdateKnowledgeBaseRequest $updateKnowledgeBaseRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UpdateKnowledgeBase202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(UpdateKnowledgeBaseRequest $updateKnowledgeBaseRequest, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($updateKnowledgeBaseRequest, $options);
     }
 
     /**

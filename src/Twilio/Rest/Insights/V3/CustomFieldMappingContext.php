@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -61,9 +62,19 @@ class CustomFieldMappingContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -107,6 +118,25 @@ class CustomFieldMappingContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the CustomFieldMappingResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CustomFieldMappingResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): CustomFieldMappingResponseInstance {
+                return new CustomFieldMappingResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['mappingId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -120,12 +150,22 @@ class CustomFieldMappingContext extends InstanceContext
      */
     private function _patch(CustomFieldMappingUpdateRequest $customFieldMappingUpdateRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $customFieldMappingUpdateRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(CustomFieldMappingUpdateRequest $customFieldMappingUpdateRequest, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
         $data = $customFieldMappingUpdateRequest->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -172,6 +212,27 @@ class CustomFieldMappingContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the CustomFieldMappingResponseInstance asynchronously
+     *
+     * @param CustomFieldMappingUpdateRequest $customFieldMappingUpdateRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CustomFieldMappingResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(CustomFieldMappingUpdateRequest $customFieldMappingUpdateRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $customFieldMappingUpdateRequest, $options))->then(
+            function (Response $response): CustomFieldMappingResponseInstance {
+                return new CustomFieldMappingResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['mappingId']
+                );
+            }
         );
     }
 

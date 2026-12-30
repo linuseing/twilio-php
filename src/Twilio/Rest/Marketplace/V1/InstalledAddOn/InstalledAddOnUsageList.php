@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Marketplace\V1\InstalledAddOn;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,10 +60,20 @@ class InstalledAddOnUsageList extends ListResource
      */
     private function _create(MarketplaceV1InstalledAddOnInstalledAddOnUsage $marketplaceV1InstalledAddOnInstalledAddOnUsage): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $marketplaceV1InstalledAddOnInstalledAddOnUsage));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(MarketplaceV1InstalledAddOnInstalledAddOnUsage $marketplaceV1InstalledAddOnInstalledAddOnUsage): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $marketplaceV1InstalledAddOnInstalledAddOnUsage->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -107,6 +118,26 @@ class InstalledAddOnUsageList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the InstalledAddOnUsageInstance asynchronously
+     *
+     * @param MarketplaceV1InstalledAddOnInstalledAddOnUsage $marketplaceV1InstalledAddOnInstalledAddOnUsage
+     * @return PromiseInterface Resolves to InstalledAddOnUsageInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(MarketplaceV1InstalledAddOnInstalledAddOnUsage $marketplaceV1InstalledAddOnInstalledAddOnUsage): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $marketplaceV1InstalledAddOnInstalledAddOnUsage))->then(
+            function (Response $response): InstalledAddOnUsageInstance {
+                return new InstalledAddOnUsageInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['installedAddOnSid']
+                );
+            }
         );
     }
 

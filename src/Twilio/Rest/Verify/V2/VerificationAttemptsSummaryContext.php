@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -55,6 +56,16 @@ class VerificationAttemptsSummaryContext extends InstanceContext
      */
     private function _fetch(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -74,7 +85,7 @@ class VerificationAttemptsSummaryContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -113,6 +124,25 @@ class VerificationAttemptsSummaryContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the VerificationAttemptsSummaryInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to VerificationAttemptsSummaryInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($options))->then(
+            function (Response $response): VerificationAttemptsSummaryInstance {
+                return new VerificationAttemptsSummaryInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

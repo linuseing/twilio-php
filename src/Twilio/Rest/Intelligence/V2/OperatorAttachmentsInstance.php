@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -79,6 +80,17 @@ class OperatorAttachmentsInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the OperatorAttachmentsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to OperatorAttachmentsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

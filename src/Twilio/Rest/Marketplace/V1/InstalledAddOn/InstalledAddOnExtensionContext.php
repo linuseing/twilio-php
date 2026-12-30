@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Marketplace\V1\InstalledAddOn;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -65,9 +66,19 @@ class InstalledAddOnExtensionContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -115,6 +126,26 @@ class InstalledAddOnExtensionContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the InstalledAddOnExtensionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InstalledAddOnExtensionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): InstalledAddOnExtensionInstance {
+                return new InstalledAddOnExtensionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['installedAddOnSid'],
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -128,6 +159,16 @@ class InstalledAddOnExtensionContext extends InstanceContext
      */
     private function _update(bool $enabled): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $enabled));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(bool $enabled): array
+    {
         
         $data = Values::of([
             'Enabled' =>
@@ -135,7 +176,7 @@ class InstalledAddOnExtensionContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -184,6 +225,27 @@ class InstalledAddOnExtensionContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the InstalledAddOnExtensionInstance asynchronously
+     *
+     * @param bool $enabled Whether the Extension should be invoked.
+     * @return PromiseInterface Resolves to InstalledAddOnExtensionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $enabled): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $enabled))->then(
+            function (Response $response): InstalledAddOnExtensionInstance {
+                return new InstalledAddOnExtensionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['installedAddOnSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

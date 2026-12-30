@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V1\BrandRegistration;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -57,9 +58,19 @@ class BrandRegistrationOtpList extends ListResource
      */
     private function _create(): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], [], $headers, "create");
+        return ['POST', $this->uri, [], [], $headers, "create"];
     }
 
     /**
@@ -100,6 +111,25 @@ class BrandRegistrationOtpList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BrandRegistrationOtpInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to BrandRegistrationOtpInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest())->then(
+            function (Response $response): BrandRegistrationOtpInstance {
+                return new BrandRegistrationOtpInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['brandRegistrationSid']
+                );
+            }
         );
     }
 

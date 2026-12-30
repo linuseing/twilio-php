@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Routes\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -98,6 +99,17 @@ class RoutesV3ShortCodeInstance extends InstanceResource
     }
 
     /**
+     * Fetch the RoutesV3ShortCodeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RoutesV3ShortCodeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the RoutesV3ShortCodeInstance
      *
      * @param array|Options $options Optional Arguments
@@ -108,6 +120,18 @@ class RoutesV3ShortCodeInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the RoutesV3ShortCodeInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RoutesV3ShortCodeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

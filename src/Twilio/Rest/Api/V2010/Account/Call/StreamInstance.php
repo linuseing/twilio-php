@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Call;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Stream;
@@ -94,6 +95,18 @@ class StreamInstance extends InstanceResource
     {
 
         return $this->proxy()->update($status);
+    }
+
+    /**
+     * Update the StreamInstance asynchronously
+     *
+     * @param string $status
+     * @return PromiseInterface Resolves to StreamInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $status): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($status);
     }
 
     /**

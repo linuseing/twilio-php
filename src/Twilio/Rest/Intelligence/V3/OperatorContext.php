@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -61,9 +62,19 @@ class OperatorContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -99,6 +110,21 @@ class OperatorContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -109,9 +135,19 @@ class OperatorContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -155,6 +191,25 @@ class OperatorContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the CreateOperator201ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CreateOperator201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): CreateOperator201ResponseInstance {
+                return new CreateOperator201ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -168,12 +223,22 @@ class OperatorContext extends InstanceContext
      */
     private function _update(LanguageOperator $languageOperator, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $languageOperator, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(LanguageOperator $languageOperator, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
         $data = $languageOperator->toArray();
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -220,6 +285,27 @@ class OperatorContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the CreateOperator201ResponseInstance asynchronously
+     *
+     * @param LanguageOperator $languageOperator Full replacement of a Language Operator configuration
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateOperator201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(LanguageOperator $languageOperator, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $languageOperator, $options))->then(
+            function (Response $response): CreateOperator201ResponseInstance {
+                return new CreateOperator201ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
         );
     }
 

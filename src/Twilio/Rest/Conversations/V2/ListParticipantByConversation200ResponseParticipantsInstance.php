@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -99,6 +100,17 @@ class ListParticipantByConversation200ResponseParticipantsInstance extends Insta
     }
 
     /**
+     * Fetch the ListParticipantByConversation200ResponseParticipantsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ListParticipantByConversation200ResponseParticipantsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the ListParticipantByConversation200ResponseParticipantsInstance
      *
      * @return ListParticipantByConversation200ResponseParticipantsInstance Updated ListParticipantByConversation200ResponseParticipantsInstance
@@ -108,6 +120,17 @@ class ListParticipantByConversation200ResponseParticipantsInstance extends Insta
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the ListParticipantByConversation200ResponseParticipantsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ListParticipantByConversation200ResponseParticipantsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

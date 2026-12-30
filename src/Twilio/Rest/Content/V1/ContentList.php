@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Content\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -56,10 +57,20 @@ class ContentList extends ListResource
      */
     private function _create(ContentCreateRequest $contentCreateRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $contentCreateRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(ContentCreateRequest $contentCreateRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $contentCreateRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -100,6 +111,25 @@ class ContentList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ContentInstance asynchronously
+     *
+     * @param ContentCreateRequest $contentCreateRequest
+     * @return PromiseInterface Resolves to ContentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(ContentCreateRequest $contentCreateRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $contentCreateRequest))->then(
+            function (Response $response): ContentInstance {
+                return new ContentInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

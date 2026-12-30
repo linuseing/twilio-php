@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Content\V1\Content;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -81,6 +82,17 @@ class ApprovalFetchInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ApprovalFetchInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ApprovalFetchInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

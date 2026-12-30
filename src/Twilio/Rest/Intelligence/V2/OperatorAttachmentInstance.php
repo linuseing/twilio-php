@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -84,6 +85,17 @@ class OperatorAttachmentInstance extends InstanceResource
     }
 
     /**
+     * Create the OperatorAttachmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to OperatorAttachmentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
+    }
+
+    /**
      * Delete the OperatorAttachmentInstance
      *
      * @return bool True if delete succeeds, false otherwise
@@ -93,6 +105,17 @@ class OperatorAttachmentInstance extends InstanceResource
     {
 
         return $this->proxy()->delete();
+    }
+
+    /**
+     * Delete the OperatorAttachmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Chat\V1\Service\Channel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -73,6 +74,16 @@ class MemberList extends ListResource
      */
     private function _create(string $identity, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $identity, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $identity, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -84,7 +95,7 @@ class MemberList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -135,6 +146,28 @@ class MemberList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the MemberInstance asynchronously
+     *
+     * @param string $identity The `identity` value that uniquely identifies the new resource's [User](https://www.twilio.com/docs/api/chat/rest/v1/user) within the [Service](https://www.twilio.com/docs/api/chat/rest/services). See [access tokens](https://www.twilio.com/docs/api/chat/guides/create-tokens) for more details.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MemberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $identity, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $identity, $options))->then(
+            function (Response $response): MemberInstance {
+                return new MemberInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['channelSid']
+                );
+            }
         );
     }
 

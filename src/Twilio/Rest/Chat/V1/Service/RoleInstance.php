@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Chat\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -97,6 +98,17 @@ class RoleInstance extends InstanceResource
     }
 
     /**
+     * Delete the RoleInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the RoleInstance
      *
      * @return RoleInstance Fetched RoleInstance
@@ -106,6 +118,17 @@ class RoleInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the RoleInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RoleInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -119,6 +142,18 @@ class RoleInstance extends InstanceResource
     {
 
         return $this->proxy()->update($permission);
+    }
+
+    /**
+     * Update the RoleInstance asynchronously
+     *
+     * @param string[] $permission A permission that you grant to the role. Only one permission can be granted per parameter. To assign more than one permission, repeat this parameter for each permission value. The values for this parameter depend on the role's `type` and are described in the documentation.
+     * @return PromiseInterface Resolves to RoleInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $permission): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($permission);
     }
 
     /**

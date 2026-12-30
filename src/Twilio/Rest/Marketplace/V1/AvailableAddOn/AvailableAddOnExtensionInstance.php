@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Marketplace\V1\AvailableAddOn;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -87,6 +88,17 @@ class AvailableAddOnExtensionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the AvailableAddOnExtensionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AvailableAddOnExtensionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

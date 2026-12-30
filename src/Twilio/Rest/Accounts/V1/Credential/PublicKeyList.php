@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1\Credential;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,6 +59,16 @@ class PublicKeyList extends ListResource
      */
     private function _create(string $publicKey, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $publicKey, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $publicKey, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -71,7 +82,7 @@ class PublicKeyList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -114,6 +125,26 @@ class PublicKeyList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the PublicKeyInstance asynchronously
+     *
+     * @param string $publicKey A URL encoded representation of the public key. For example, `-----BEGIN PUBLIC KEY-----MIIBIjANB.pa9xQIDAQAB-----END PUBLIC KEY-----`
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PublicKeyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $publicKey, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $publicKey, $options))->then(
+            function (Response $response): PublicKeyInstance {
+                return new PublicKeyInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

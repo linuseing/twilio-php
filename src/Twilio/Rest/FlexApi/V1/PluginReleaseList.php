@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,6 +59,16 @@ class PluginReleaseList extends ListResource
      */
     private function _create(string $configurationId, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $configurationId, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $configurationId, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -67,7 +78,7 @@ class PluginReleaseList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Flex-Metadata' => $options['flexMetadata']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,26 @@ class PluginReleaseList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the PluginReleaseInstance asynchronously
+     *
+     * @param string $configurationId The SID or the Version of the Flex Plugin Configuration to release.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PluginReleaseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $configurationId, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $configurationId, $options))->then(
+            function (Response $response): PluginReleaseInstance {
+                return new PluginReleaseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

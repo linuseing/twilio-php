@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -105,6 +106,17 @@ class AuthProfileInstance extends InstanceResource
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the AuthProfileInstance
      *
      * @return AuthProfileInstance Fetched AuthProfileInstance
@@ -114,6 +126,17 @@ class AuthProfileInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the AuthProfileInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AuthProfileInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -127,6 +150,18 @@ class AuthProfileInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($patchAuthProfile);
+    }
+
+    /**
+     * Patch the AuthProfileInstance asynchronously
+     *
+     * @param PatchAuthProfile $patchAuthProfile
+     * @return PromiseInterface Resolves to AuthProfileInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchAuthProfile $patchAuthProfile): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($patchAuthProfile);
     }
 
     /**

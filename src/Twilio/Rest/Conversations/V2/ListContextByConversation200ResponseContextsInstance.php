@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -91,6 +92,17 @@ class ListContextByConversation200ResponseContextsInstance extends InstanceResou
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CreateContextInConversation201ResponseInstance
      *
      * @return CreateContextInConversation201ResponseInstance Fetched CreateContextInConversation201ResponseInstance
@@ -100,6 +112,17 @@ class ListContextByConversation200ResponseContextsInstance extends InstanceResou
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CreateContextInConversation201ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CreateContextInConversation201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

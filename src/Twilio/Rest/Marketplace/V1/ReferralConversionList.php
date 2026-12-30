@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Marketplace\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,10 +53,20 @@ class ReferralConversionList extends ListResource
      */
     private function _create(CreateReferralConversionRequest $createReferralConversionRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $createReferralConversionRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(CreateReferralConversionRequest $createReferralConversionRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createReferralConversionRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -96,6 +107,25 @@ class ReferralConversionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ReferralConversionInstance asynchronously
+     *
+     * @param CreateReferralConversionRequest $createReferralConversionRequest
+     * @return PromiseInterface Resolves to ReferralConversionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(CreateReferralConversionRequest $createReferralConversionRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $createReferralConversionRequest))->then(
+            function (Response $response): ReferralConversionInstance {
+                return new ReferralConversionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

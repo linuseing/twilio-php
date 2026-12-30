@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,6 +53,16 @@ class SafelistList extends ListResource
      */
     private function _create(string $phoneNumber): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $phoneNumber));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $phoneNumber): array
+    {
         
         $data = Values::of([
             'PhoneNumber' =>
@@ -59,7 +70,7 @@ class SafelistList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -100,6 +111,25 @@ class SafelistList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SafelistInstance asynchronously
+     *
+     * @param string $phoneNumber The phone number to be added in SafeList. Phone numbers must be in [E.164 format](https://www.twilio.com/docs/glossary/what-e164).
+     * @return PromiseInterface Resolves to SafelistInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $phoneNumber): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $phoneNumber))->then(
+            function (Response $response): SafelistInstance {
+                return new SafelistInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

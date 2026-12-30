@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Serverless\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -98,6 +99,17 @@ class AssetInstance extends InstanceResource
     }
 
     /**
+     * Delete the AssetInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the AssetInstance
      *
      * @return AssetInstance Fetched AssetInstance
@@ -107,6 +119,17 @@ class AssetInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the AssetInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AssetInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -120,6 +143,18 @@ class AssetInstance extends InstanceResource
     {
 
         return $this->proxy()->update($friendlyName);
+    }
+
+    /**
+     * Update the AssetInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the Asset resource. It can be a maximum of 255 characters.
+     * @return PromiseInterface Resolves to AssetInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($friendlyName);
     }
 
     /**

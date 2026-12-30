@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -65,6 +66,16 @@ class MessagingConfigurationList extends ListResource
      */
     private function _create(string $country, string $messagingServiceSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $country,  $messagingServiceSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $country, string $messagingServiceSid): array
+    {
         
         $data = Values::of([
             'Country' =>
@@ -74,7 +85,7 @@ class MessagingConfigurationList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class MessagingConfigurationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the MessagingConfigurationInstance asynchronously
+     *
+     * @param string $country The [ISO-3166-1](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code of the country this configuration will be applied to. If this is a global configuration, Country will take the value `all`.
+     * @param string $messagingServiceSid The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource) to be used to send SMS to the country of this configuration.
+     * @return PromiseInterface Resolves to MessagingConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $country, string $messagingServiceSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $country,  $messagingServiceSid))->then(
+            function (Response $response): MessagingConfigurationInstance {
+                return new MessagingConfigurationInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

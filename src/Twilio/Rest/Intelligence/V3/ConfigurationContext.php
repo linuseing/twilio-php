@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -60,9 +61,19 @@ class ConfigurationContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -98,6 +109,21 @@ class ConfigurationContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -108,9 +134,19 @@ class ConfigurationContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -154,6 +190,25 @@ class ConfigurationContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the CreateConfiguration201ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CreateConfiguration201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): CreateConfiguration201ResponseInstance {
+                return new CreateConfiguration201ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -166,10 +221,20 @@ class ConfigurationContext extends InstanceContext
      */
     private function _update(UpdateConfigurationRequest $updateConfigurationRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $updateConfigurationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(UpdateConfigurationRequest $updateConfigurationRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $updateConfigurationRequest->toArray();
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -214,6 +279,26 @@ class ConfigurationContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the CreateConfiguration201ResponseInstance asynchronously
+     *
+     * @param UpdateConfigurationRequest $updateConfigurationRequest
+     * @return PromiseInterface Resolves to CreateConfiguration201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(UpdateConfigurationRequest $updateConfigurationRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $updateConfigurationRequest))->then(
+            function (Response $response): CreateConfiguration201ResponseInstance {
+                return new CreateConfiguration201ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
         );
     }
 

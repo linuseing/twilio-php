@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -76,6 +77,16 @@ class AssessmentsList extends ListResource
      */
     private function _create(string $categorySid, string $categoryName, string $segmentId, string $agentId, string $offset, string $metricId, string $metricName, string $answerText, string $answerId, string $questionnaireSid, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $categorySid,  $categoryName,  $segmentId,  $agentId,  $offset,  $metricId,  $metricName,  $answerText,  $answerId,  $questionnaireSid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $categorySid, string $categoryName, string $segmentId, string $agentId, string $offset, string $metricId, string $metricName, string $answerText, string $answerId, string $questionnaireSid, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -103,7 +114,7 @@ class AssessmentsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Authorization' => $options['authorization']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -182,6 +193,35 @@ class AssessmentsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AssessmentsInstance asynchronously
+     *
+     * @param string $categorySid The SID of the category
+     * @param string $categoryName The name of the category
+     * @param string $segmentId Segment Id of the conversation
+     * @param string $agentId The id of the Agent
+     * @param string $offset The offset of the conversation.
+     * @param string $metricId The question SID selected for assessment
+     * @param string $metricName The question name of the assessment
+     * @param string $answerText The answer text selected by user
+     * @param string $answerId The id of the answer selected by user
+     * @param string $questionnaireSid Questionnaire SID of the associated question
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to AssessmentsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $categorySid, string $categoryName, string $segmentId, string $agentId, string $offset, string $metricId, string $metricName, string $answerText, string $answerId, string $questionnaireSid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $categorySid,  $categoryName,  $segmentId,  $agentId,  $offset,  $metricId,  $metricName,  $answerText,  $answerId,  $questionnaireSid, $options))->then(
+            function (Response $response): AssessmentsInstance {
+                return new AssessmentsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

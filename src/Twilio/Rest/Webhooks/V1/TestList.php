@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -53,12 +54,22 @@ class TestList extends ListResource
      */
     private function _create(TestRequest $testRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $testRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(TestRequest $testRequest): array
+    {
         
         $uri = '/Webhooks/Tests';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $testRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -99,6 +110,25 @@ class TestList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TestResultInstance asynchronously
+     *
+     * @param TestRequest $testRequest
+     * @return PromiseInterface Resolves to TestResultInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(TestRequest $testRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $testRequest))->then(
+            function (Response $response): TestResultInstance {
+                return new TestResultInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

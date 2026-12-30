@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Sync\V1\Service\SyncList;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -73,6 +74,16 @@ class SyncListItemList extends ListResource
      */
     private function _create(array $data, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $data, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(array $data, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -88,7 +99,7 @@ class SyncListItemList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -139,6 +150,28 @@ class SyncListItemList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SyncListItemInstance asynchronously
+     *
+     * @param array $data A JSON string that represents an arbitrary, schema-less object that the List Item stores. Can be up to 16 KiB in length.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SyncListItemInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(array $data, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $data, $options))->then(
+            function (Response $response): SyncListItemInstance {
+                return new SyncListItemInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['listSid']
+                );
+            }
         );
     }
 

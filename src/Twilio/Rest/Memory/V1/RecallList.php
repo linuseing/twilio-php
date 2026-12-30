@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -57,6 +58,16 @@ class RecallList extends ListResource
      */
     private function _create(string $storeId, string $profileId, MemoryRetrievalRequest $memoryRetrievalRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId, $profileId,  $memoryRetrievalRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, string $profileId, MemoryRetrievalRequest $memoryRetrievalRequest, array $options = []): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles/' . \rawurlencode($profileId)
@@ -66,7 +77,7 @@ class RecallList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Accept-Encoding' => $options['acceptEncoding'], 'Content-Encoding' => $options['contentEncoding']]);
         $data = $memoryRetrievalRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -117,6 +128,30 @@ class RecallList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the MemoryRetrievalResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param string $profileId The unique identifier for the profile using Twilio Type ID (TTID) format.
+     * @param MemoryRetrievalRequest $memoryRetrievalRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MemoryRetrievalResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, string $profileId, MemoryRetrievalRequest $memoryRetrievalRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId, $profileId,  $memoryRetrievalRequest, $options))->then(
+            function (Response $response) use ($storeId, $profileId): MemoryRetrievalResponseInstance {
+                return new MemoryRetrievalResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId,
+                    $profileId
+                );
+            }
         );
     }
 

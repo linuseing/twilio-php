@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -66,10 +67,20 @@ class ConfigurationContext extends InstanceContext
      */
     private function _create(?VoiceV2ConfigurationRequest $voiceV2ConfigurationRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($voiceV2ConfigurationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?VoiceV2ConfigurationRequest $voiceV2ConfigurationRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $voiceV2ConfigurationRequest ? $voiceV2ConfigurationRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -112,6 +123,26 @@ class ConfigurationContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ConfigurationInstance asynchronously
+     *
+     * @param ?VoiceV2ConfigurationRequest $voiceV2ConfigurationRequest
+     * @return PromiseInterface Resolves to ConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?VoiceV2ConfigurationRequest $voiceV2ConfigurationRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($voiceV2ConfigurationRequest))->then(
+            function (Response $response): ConfigurationInstance {
+                return new ConfigurationInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['type']
+                );
+            }
         );
     }
 

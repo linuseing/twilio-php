@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -93,6 +94,19 @@ class CompositionSettingsInstance extends InstanceResource
     }
 
     /**
+     * Create the CompositionSettingsInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the resource and show to the user in the console
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CompositionSettingsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->createAsync($friendlyName, $options);
+    }
+
+    /**
      * Fetch the CompositionSettingsInstance
      *
      * @return CompositionSettingsInstance Fetched CompositionSettingsInstance
@@ -102,6 +116,17 @@ class CompositionSettingsInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CompositionSettingsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CompositionSettingsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

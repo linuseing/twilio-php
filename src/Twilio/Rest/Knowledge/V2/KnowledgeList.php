@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Knowledge\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,13 +60,23 @@ class KnowledgeList extends ListResource
      */
     private function _create(string $kbId, KnowledgeCore $knowledgeCore): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($kbId,  $knowledgeCore));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $kbId, KnowledgeCore $knowledgeCore): array
+    {
         
         $uri = '/KnowledgeBases/' . \rawurlencode($kbId)
         .'/Knowledge';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $knowledgeCore->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,27 @@ class KnowledgeList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the KnowledgeInstance asynchronously
+     *
+     * @param string $kbId A unique Knowledge Base ID using Twilio Type ID (TTID) format
+     * @param KnowledgeCore $knowledgeCore
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $kbId, KnowledgeCore $knowledgeCore): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($kbId,  $knowledgeCore))->then(
+            function (Response $response) use ($kbId): KnowledgeInstance {
+                return new KnowledgeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $kbId
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -123,6 +124,17 @@ class RecordingInstance extends InstanceResource
     }
 
     /**
+     * Delete the RecordingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the RecordingInstance
      *
      * @param array|Options $options Optional Arguments
@@ -133,6 +145,18 @@ class RecordingInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch($options);
+    }
+
+    /**
+     * Fetch the RecordingInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to RecordingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync($options);
     }
 
     /**

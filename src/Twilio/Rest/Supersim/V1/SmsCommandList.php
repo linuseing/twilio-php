@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Supersim\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -60,6 +61,16 @@ class SmsCommandList extends ListResource
      */
     private function _create(string $sim, string $payload, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $sim,  $payload, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $sim, string $payload, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -75,7 +86,7 @@ class SmsCommandList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -122,6 +133,27 @@ class SmsCommandList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SmsCommandInstance asynchronously
+     *
+     * @param string $sim The `sid` or `unique_name` of the [SIM](https://www.twilio.com/docs/iot/supersim/api/sim-resource) to send the SMS Command to.
+     * @param string $payload The message body of the SMS Command.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SmsCommandInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $sim, string $payload, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $sim,  $payload, $options))->then(
+            function (Response $response): SmsCommandInstance {
+                return new SmsCommandInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

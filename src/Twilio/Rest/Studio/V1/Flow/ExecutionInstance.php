@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Studio\V1\Flow;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -106,6 +107,17 @@ class ExecutionInstance extends InstanceResource
     }
 
     /**
+     * Delete the ExecutionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the ExecutionInstance
      *
      * @return ExecutionInstance Fetched ExecutionInstance
@@ -115,6 +127,17 @@ class ExecutionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ExecutionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ExecutionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -128,6 +151,18 @@ class ExecutionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($status);
+    }
+
+    /**
+     * Update the ExecutionInstance asynchronously
+     *
+     * @param string $status
+     * @return PromiseInterface Resolves to ExecutionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $status): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($status);
     }
 
     /**

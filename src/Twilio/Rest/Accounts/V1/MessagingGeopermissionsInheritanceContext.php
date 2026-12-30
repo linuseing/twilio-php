@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -52,9 +53,19 @@ class MessagingGeopermissionsInheritanceContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -94,6 +105,24 @@ class MessagingGeopermissionsInheritanceContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the MessagingGeopermissionsInheritanceInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInheritanceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): MessagingGeopermissionsInheritanceInstance {
+                return new MessagingGeopermissionsInheritanceInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -105,10 +134,20 @@ class MessagingGeopermissionsInheritanceContext extends InstanceContext
      */
     private function _update(UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $updateMessagingGeopermissionsInheritanceRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $updateMessagingGeopermissionsInheritanceRequest->toArray();
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -149,6 +188,25 @@ class MessagingGeopermissionsInheritanceContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the MessagingGeopermissionsInheritanceInstance asynchronously
+     *
+     * @param UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest
+     * @return PromiseInterface Resolves to MessagingGeopermissionsInheritanceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(UpdateMessagingGeopermissionsInheritanceRequest $updateMessagingGeopermissionsInheritanceRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $updateMessagingGeopermissionsInheritanceRequest))->then(
+            function (Response $response): MessagingGeopermissionsInheritanceInstance {
+                return new MessagingGeopermissionsInheritanceInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

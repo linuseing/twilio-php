@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -92,6 +93,17 @@ class RequestManagedCertInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the RequestManagedCertInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RequestManagedCertInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

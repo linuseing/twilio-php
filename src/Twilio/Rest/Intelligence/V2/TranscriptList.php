@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -61,6 +62,16 @@ class TranscriptList extends ListResource
      */
     private function _create(string $serviceSid, array $channel, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $serviceSid,  $channel, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $serviceSid, array $channel, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -76,7 +87,7 @@ class TranscriptList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class TranscriptList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TranscriptInstance asynchronously
+     *
+     * @param string $serviceSid The unique SID identifier of the Service.
+     * @param array $channel JSON object describing Media Channel including Source and Participants
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to TranscriptInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $serviceSid, array $channel, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $serviceSid,  $channel, $options))->then(
+            function (Response $response): TranscriptInstance {
+                return new TranscriptInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

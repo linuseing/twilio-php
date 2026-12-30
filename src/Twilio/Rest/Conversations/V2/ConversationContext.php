@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -62,11 +63,21 @@ class ConversationContext extends InstanceContext
      */
     private function _delete(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -112,6 +123,26 @@ class ConversationContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the CreateConfiguration202ResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateConfiguration202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest($options))->then(
+            function (Response $response): CreateConfiguration202ResponseInstance {
+                return new CreateConfiguration202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -122,9 +153,19 @@ class ConversationContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -168,6 +209,25 @@ class ConversationContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the ListConversationByAccount200ResponseConversationsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ListConversationByAccount200ResponseConversationsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): ListConversationByAccount200ResponseConversationsInstance {
+                return new ListConversationByAccount200ResponseConversationsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -179,10 +239,20 @@ class ConversationContext extends InstanceContext
      */
     private function _patch(?PatchConversationByIdRequest $patchConversationByIdRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest($patchConversationByIdRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(?PatchConversationByIdRequest $patchConversationByIdRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $patchConversationByIdRequest ? $patchConversationByIdRequest->toArray() : [];
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -228,6 +298,26 @@ class ConversationContext extends InstanceContext
         );
     }
 
+    /**
+     * Patch the ListConversationByAccount200ResponseConversationsInstance asynchronously
+     *
+     * @param ?PatchConversationByIdRequest $patchConversationByIdRequest The conversation fields to update
+     * @return PromiseInterface Resolves to ListConversationByAccount200ResponseConversationsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(?PatchConversationByIdRequest $patchConversationByIdRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest($patchConversationByIdRequest))->then(
+            function (Response $response): ListConversationByAccount200ResponseConversationsInstance {
+                return new ListConversationByAccount200ResponseConversationsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -239,10 +329,20 @@ class ConversationContext extends InstanceContext
      */
     private function _update(?UpdateConversationByIdRequest $updateConversationByIdRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($updateConversationByIdRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(?UpdateConversationByIdRequest $updateConversationByIdRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $updateConversationByIdRequest ? $updateConversationByIdRequest->toArray() : [];
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -285,6 +385,26 @@ class ConversationContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the ListConversationByAccount200ResponseConversationsInstance asynchronously
+     *
+     * @param ?UpdateConversationByIdRequest $updateConversationByIdRequest The conversation to update
+     * @return PromiseInterface Resolves to ListConversationByAccount200ResponseConversationsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(?UpdateConversationByIdRequest $updateConversationByIdRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($updateConversationByIdRequest))->then(
+            function (Response $response): ListConversationByAccount200ResponseConversationsInstance {
+                return new ListConversationByAccount200ResponseConversationsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
         );
     }
 

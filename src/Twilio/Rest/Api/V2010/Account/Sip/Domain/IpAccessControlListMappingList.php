@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip\Domain;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -69,6 +70,16 @@ class IpAccessControlListMappingList extends ListResource
      */
     private function _create(string $ipAccessControlListSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $ipAccessControlListSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $ipAccessControlListSid): array
+    {
         
         $data = Values::of([
             'IpAccessControlListSid' =>
@@ -76,7 +87,7 @@ class IpAccessControlListMappingList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class IpAccessControlListMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the IpAccessControlListMappingInstance asynchronously
+     *
+     * @param string $ipAccessControlListSid The unique id of the IP access control list to map to the SIP domain.
+     * @return PromiseInterface Resolves to IpAccessControlListMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $ipAccessControlListSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $ipAccessControlListSid))->then(
+            function (Response $response): IpAccessControlListMappingInstance {
+                return new IpAccessControlListMappingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['domainSid']
+                );
+            }
         );
     }
 

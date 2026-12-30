@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Knowledge\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -69,9 +70,19 @@ class KnowledgeContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -107,6 +118,21 @@ class KnowledgeContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the KnowledgeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -117,9 +143,19 @@ class KnowledgeContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -163,6 +199,25 @@ class KnowledgeContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the KnowledgeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): KnowledgeInstance {
+                return new KnowledgeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -174,10 +229,20 @@ class KnowledgeContext extends InstanceContext
      */
     private function _update(?KnowledgeV1ServiceUpdateKnowledgeRequest $knowledgeV1ServiceUpdateKnowledgeRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($knowledgeV1ServiceUpdateKnowledgeRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(?KnowledgeV1ServiceUpdateKnowledgeRequest $knowledgeV1ServiceUpdateKnowledgeRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $knowledgeV1ServiceUpdateKnowledgeRequest ? $knowledgeV1ServiceUpdateKnowledgeRequest->toArray() : [];
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -220,6 +285,26 @@ class KnowledgeContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the KnowledgeInstance asynchronously
+     *
+     * @param ?KnowledgeV1ServiceUpdateKnowledgeRequest $knowledgeV1ServiceUpdateKnowledgeRequest
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(?KnowledgeV1ServiceUpdateKnowledgeRequest $knowledgeV1ServiceUpdateKnowledgeRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($knowledgeV1ServiceUpdateKnowledgeRequest))->then(
+            function (Response $response): KnowledgeInstance {
+                return new KnowledgeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['id']
+                );
+            }
         );
     }
 

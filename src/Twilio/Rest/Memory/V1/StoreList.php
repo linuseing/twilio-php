@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,12 +59,22 @@ class StoreList extends ListResource
      */
     private function _create(ServiceRequest $serviceRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $serviceRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(ServiceRequest $serviceRequest): array
+    {
         
         $uri = '/ControlPlane/Stores';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $serviceRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class StoreList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateStore202ResponseInstance asynchronously
+     *
+     * @param ServiceRequest $serviceRequest
+     * @return PromiseInterface Resolves to CreateStore202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(ServiceRequest $serviceRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $serviceRequest))->then(
+            function (Response $response): CreateStore202ResponseInstance {
+                return new CreateStore202ResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

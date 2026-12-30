@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,13 +60,23 @@ class ProfileList extends ListResource
      */
     private function _create(string $storeId, ProfileData $profileData): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId,  $profileData));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, ProfileData $profileData): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $profileData->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,27 @@ class ProfileList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateProfile202ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param ProfileData $profileData
+     * @return PromiseInterface Resolves to CreateProfile202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, ProfileData $profileData): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId,  $profileData))->then(
+            function (Response $response) use ($storeId): CreateProfile202ResponseInstance {
+                return new CreateProfile202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -154,6 +155,17 @@ class IncomingPhoneNumberInstance extends InstanceResource
     }
 
     /**
+     * Delete the IncomingPhoneNumberInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the IncomingPhoneNumberInstance
      *
      * @return IncomingPhoneNumberInstance Fetched IncomingPhoneNumberInstance
@@ -163,6 +175,17 @@ class IncomingPhoneNumberInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the IncomingPhoneNumberInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to IncomingPhoneNumberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -176,6 +199,18 @@ class IncomingPhoneNumberInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the IncomingPhoneNumberInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to IncomingPhoneNumberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

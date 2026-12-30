@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,10 +60,20 @@ class NewFactorList extends ListResource
      */
     private function _create(CreateNewPasskeysFactorRequest $createNewPasskeysFactorRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $createNewPasskeysFactorRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(CreateNewPasskeysFactorRequest $createNewPasskeysFactorRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createNewPasskeysFactorRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -107,6 +118,26 @@ class NewFactorList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the NewFactorInstance asynchronously
+     *
+     * @param CreateNewPasskeysFactorRequest $createNewPasskeysFactorRequest
+     * @return PromiseInterface Resolves to NewFactorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(CreateNewPasskeysFactorRequest $createNewPasskeysFactorRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $createNewPasskeysFactorRequest))->then(
+            function (Response $response): NewFactorInstance {
+                return new NewFactorInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

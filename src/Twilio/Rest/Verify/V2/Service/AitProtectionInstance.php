@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -90,6 +91,17 @@ class AitProtectionInstance extends InstanceResource
     }
 
     /**
+     * Fetch the AitProtectionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AitProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the AitProtectionInstance
      *
      * @param bool $enabled Whether AIT Protection is enabled for the channel.
@@ -101,6 +113,19 @@ class AitProtectionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($enabled, $mode);
+    }
+
+    /**
+     * Update the AitProtectionInstance asynchronously
+     *
+     * @param bool $enabled Whether AIT Protection is enabled for the channel.
+     * @param string $mode The AIT Protection protection mode to apply.
+     * @return PromiseInterface Resolves to AitProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $enabled, string $mode): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($enabled, $mode);
     }
 
     /**

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -58,9 +59,19 @@ class SourceIpMappingContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -96,6 +107,21 @@ class SourceIpMappingContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the SourceIpMappingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -106,9 +132,19 @@ class SourceIpMappingContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -152,6 +188,25 @@ class SourceIpMappingContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the SourceIpMappingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SourceIpMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): SourceIpMappingInstance {
+                return new SourceIpMappingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -164,6 +219,16 @@ class SourceIpMappingContext extends InstanceContext
      */
     private function _update(string $sipDomainSid): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $sipDomainSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $sipDomainSid): array
+    {
         
         $data = Values::of([
             'SipDomainSid' =>
@@ -171,7 +236,7 @@ class SourceIpMappingContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -216,6 +281,26 @@ class SourceIpMappingContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the SourceIpMappingInstance asynchronously
+     *
+     * @param string $sipDomainSid The SID of the SIP Domain that the IP Record should be mapped to.
+     * @return PromiseInterface Resolves to SourceIpMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $sipDomainSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $sipDomainSid))->then(
+            function (Response $response): SourceIpMappingInstance {
+                return new SourceIpMappingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

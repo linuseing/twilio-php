@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Queue;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -94,6 +95,17 @@ class MemberInstance extends InstanceResource
     }
 
     /**
+     * Fetch the MemberInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MemberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the MemberInstance
      *
      * @param string $url The absolute URL of the Queue resource.
@@ -105,6 +117,19 @@ class MemberInstance extends InstanceResource
     {
 
         return $this->proxy()->update($url, $options);
+    }
+
+    /**
+     * Update the MemberInstance asynchronously
+     *
+     * @param string $url The absolute URL of the Queue resource.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MemberInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $url, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($url, $options);
     }
 
     /**

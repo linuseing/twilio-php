@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Conference;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -73,6 +74,16 @@ class ParticipantList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _create(string $from, string $to, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_createRequest( $from,  $to, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $from, string $to, array $options = []): array
     {
         
         $options = new Values($options);
@@ -201,7 +212,7 @@ class ParticipantList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -254,6 +265,29 @@ class ParticipantList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ParticipantInstance asynchronously
+     *
+     * @param string $from The phone number, Client identifier, or username portion of SIP address that made this call. Phone numbers are in [E.164](https://www.twilio.com/docs/glossary/what-e164) format (e.g., +16175551212). Client identifiers are formatted `client:name`. If using a phone number, it must be a Twilio number or a Verified [outgoing caller id](https://www.twilio.com/docs/voice/api/outgoing-caller-ids) for your account. If the `to` parameter is a phone number, `from` must also be a phone number. If `to` is sip address, this value of `from` should be a username portion to be used to populate the P-Asserted-Identity header that is passed to the SIP endpoint.
+     * @param string $to The phone number, SIP address, Client, TwiML App identifier that received this call. Phone numbers are in [E.164](https://www.twilio.com/docs/glossary/what-e164) format (e.g., +16175551212). SIP addresses are formatted as `sip:name@company.com`. Client identifiers are formatted `client:name`. TwiML App identifiers are formatted `app:<APP_SID>`. [Custom parameters](https://www.twilio.com/docs/voice/api/conference-participant-resource#custom-parameters) may also be specified.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $from, string $to, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $from,  $to, $options))->then(
+            function (Response $response): ParticipantInstance {
+                return new ParticipantInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['conferenceSid']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Recording;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -107,6 +108,17 @@ class TranscriptionInstance extends InstanceResource
     }
 
     /**
+     * Delete the TranscriptionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the TranscriptionInstance
      *
      * @return TranscriptionInstance Fetched TranscriptionInstance
@@ -116,6 +128,17 @@ class TranscriptionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the TranscriptionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to TranscriptionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

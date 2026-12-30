@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Chat\V2\Service\User;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -105,6 +106,17 @@ class UserBindingInstance extends InstanceResource
     }
 
     /**
+     * Delete the UserBindingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the UserBindingInstance
      *
      * @return UserBindingInstance Fetched UserBindingInstance
@@ -114,6 +126,17 @@ class UserBindingInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the UserBindingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to UserBindingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

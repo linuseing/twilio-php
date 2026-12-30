@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Conversations\V1\Service\Configuration;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -91,6 +92,17 @@ class NotificationInstance extends InstanceResource
     }
 
     /**
+     * Fetch the NotificationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to NotificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the NotificationInstance
      *
      * @param array|Options $options Optional Arguments
@@ -101,6 +113,18 @@ class NotificationInstance extends InstanceResource
     {
 
         return $this->proxy()->update($options);
+    }
+
+    /**
+     * Update the NotificationInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to NotificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($options);
     }
 
     /**

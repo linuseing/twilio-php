@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Supersim\V1\NetworkAccessProfile;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -90,6 +91,17 @@ class NetworkAccessProfileNetworkInstance extends InstanceResource
     }
 
     /**
+     * Delete the NetworkAccessProfileNetworkInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the NetworkAccessProfileNetworkInstance
      *
      * @return NetworkAccessProfileNetworkInstance Fetched NetworkAccessProfileNetworkInstance
@@ -99,6 +111,17 @@ class NetworkAccessProfileNetworkInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the NetworkAccessProfileNetworkInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to NetworkAccessProfileNetworkInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

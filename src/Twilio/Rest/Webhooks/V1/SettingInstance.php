@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -99,6 +100,17 @@ class SettingInstance extends InstanceResource
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SettingInstance
      *
      * @return SettingInstance Fetched SettingInstance
@@ -108,6 +120,17 @@ class SettingInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SettingInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SettingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -121,6 +144,18 @@ class SettingInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($patchSetting);
+    }
+
+    /**
+     * Patch the SettingInstance asynchronously
+     *
+     * @param PatchSetting $patchSetting
+     * @return PromiseInterface Resolves to SettingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchSetting $patchSetting): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($patchSetting);
     }
 
     /**

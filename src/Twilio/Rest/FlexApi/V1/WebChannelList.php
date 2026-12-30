@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -64,6 +65,16 @@ class WebChannelList extends ListResource
      */
     private function _create(string $flexFlowSid, string $identity, string $customerFriendlyName, string $chatFriendlyName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $flexFlowSid,  $identity,  $customerFriendlyName,  $chatFriendlyName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $flexFlowSid, string $identity, string $customerFriendlyName, string $chatFriendlyName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -83,7 +94,7 @@ class WebChannelList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -138,6 +149,29 @@ class WebChannelList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the WebChannelInstance asynchronously
+     *
+     * @param string $flexFlowSid The SID of the Flex Flow.
+     * @param string $identity The chat identity.
+     * @param string $customerFriendlyName The chat participant's friendly name.
+     * @param string $chatFriendlyName The chat channel's friendly name.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to WebChannelInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $flexFlowSid, string $identity, string $customerFriendlyName, string $chatFriendlyName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $flexFlowSid,  $identity,  $customerFriendlyName,  $chatFriendlyName, $options))->then(
+            function (Response $response): WebChannelInstance {
+                return new WebChannelInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

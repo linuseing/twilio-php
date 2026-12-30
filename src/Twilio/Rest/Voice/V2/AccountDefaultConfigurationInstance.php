@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -87,6 +88,17 @@ class AccountDefaultConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Create the AccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
+    }
+
+    /**
      * Delete the AccountDefaultConfigurationInstance
      *
      * @return bool True if delete succeeds, false otherwise
@@ -96,6 +108,17 @@ class AccountDefaultConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->delete();
+    }
+
+    /**
+     * Delete the AccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
     }
 
     /**
@@ -111,6 +134,17 @@ class AccountDefaultConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Fetch the AccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the AccountDefaultConfigurationInstance
      *
      * @return AccountDefaultConfigurationInstance Updated AccountDefaultConfigurationInstance
@@ -120,6 +154,17 @@ class AccountDefaultConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the AccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

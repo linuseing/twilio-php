@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -65,6 +66,16 @@ class HostedNumberOrderList extends ListResource
      */
     private function _create(string $phoneNumber, string $contactPhoneNumber, string $addressSid, string $email, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $phoneNumber,  $contactPhoneNumber,  $addressSid,  $email, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $phoneNumber, string $contactPhoneNumber, string $addressSid, string $email, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -104,7 +115,7 @@ class HostedNumberOrderList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -159,6 +170,29 @@ class HostedNumberOrderList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the HostedNumberOrderInstance asynchronously
+     *
+     * @param string $phoneNumber The number to host in [+E.164](https://en.wikipedia.org/wiki/E.164) format
+     * @param string $contactPhoneNumber The contact phone number of the person authorized to sign the Authorization Document.
+     * @param string $addressSid Optional. A 34 character string that uniquely identifies the Address resource that represents the address of the owner of this phone number.
+     * @param string $email Optional. Email of the owner of this phone number that is being hosted.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to HostedNumberOrderInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $phoneNumber, string $contactPhoneNumber, string $addressSid, string $email, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $phoneNumber,  $contactPhoneNumber,  $addressSid,  $email, $options))->then(
+            function (Response $response): HostedNumberOrderInstance {
+                return new HostedNumberOrderInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

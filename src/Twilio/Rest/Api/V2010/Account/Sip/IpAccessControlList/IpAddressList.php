@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip\IpAccessControlList;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -73,6 +74,16 @@ class IpAddressList extends ListResource
      */
     private function _create(string $friendlyName, string $ipAddress, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $ipAddress, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $ipAddress, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -86,7 +97,7 @@ class IpAddressList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -139,6 +150,29 @@ class IpAddressList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the IpAddressInstance asynchronously
+     *
+     * @param string $friendlyName A human readable descriptive text for this resource, up to 255 characters long.
+     * @param string $ipAddress An IP address in dotted decimal notation from which you want to accept traffic. Any SIP requests from this IP address will be allowed by Twilio. IPv4 only supported today.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to IpAddressInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $ipAddress, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $ipAddress, $options))->then(
+            function (Response $response): IpAddressInstance {
+                return new IpAddressInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['ipAccessControlListSid']
+                );
+            }
         );
     }
 

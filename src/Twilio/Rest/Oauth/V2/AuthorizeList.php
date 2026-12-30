@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Oauth\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -52,6 +53,16 @@ class AuthorizeList extends ListResource
      */
     private function _fetch(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -73,7 +84,7 @@ class AuthorizeList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -112,6 +123,25 @@ class AuthorizeList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the AuthorizeInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to AuthorizeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($options))->then(
+            function (Response $response): AuthorizeInstance {
+                return new AuthorizeInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

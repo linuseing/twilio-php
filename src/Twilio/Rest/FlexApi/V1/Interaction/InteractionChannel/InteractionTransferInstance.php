@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\Interaction\InteractionChannel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -111,6 +112,17 @@ class InteractionTransferInstance extends InstanceResource
     }
 
     /**
+     * Fetch the InteractionTransferInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InteractionTransferInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the InteractionTransferInstance
      *
      * @return InteractionTransferInstance Updated InteractionTransferInstance
@@ -120,6 +132,17 @@ class InteractionTransferInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the InteractionTransferInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InteractionTransferInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

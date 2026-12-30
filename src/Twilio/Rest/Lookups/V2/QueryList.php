@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Lookups\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,10 +52,20 @@ class QueryList extends ListResource
      */
     private function _create(?LookupRequest $lookupRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($lookupRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?LookupRequest $lookupRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $lookupRequest ? $lookupRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -93,6 +104,25 @@ class QueryList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the QueryInstance asynchronously
+     *
+     * @param ?LookupRequest $lookupRequest
+     * @return PromiseInterface Resolves to QueryInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?LookupRequest $lookupRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($lookupRequest))->then(
+            function (Response $response): QueryInstance {
+                return new QueryInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

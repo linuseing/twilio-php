@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trusthub\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -62,6 +63,16 @@ class CustomerProfilesList extends ListResource
      */
     private function _create(string $friendlyName, string $email, string $policySid, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $email,  $policySid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $email, string $policySid, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -77,7 +88,7 @@ class CustomerProfilesList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -128,6 +139,28 @@ class CustomerProfilesList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CustomerProfilesInstance asynchronously
+     *
+     * @param string $friendlyName The string that you assigned to describe the resource.
+     * @param string $email The email address that will receive updates when the Customer-Profile resource changes status.
+     * @param string $policySid The unique string of a policy that is associated to the Customer-Profile resource.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CustomerProfilesInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $email, string $policySid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $email,  $policySid, $options))->then(
+            function (Response $response): CustomerProfilesInstance {
+                return new CustomerProfilesInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

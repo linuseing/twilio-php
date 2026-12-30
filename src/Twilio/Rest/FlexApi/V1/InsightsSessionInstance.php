@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -83,6 +84,18 @@ class InsightsSessionInstance extends InstanceResource
     {
 
         return $this->proxy()->create($options);
+    }
+
+    /**
+     * Create the InsightsSessionInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsSessionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->createAsync($options);
     }
 
     /**

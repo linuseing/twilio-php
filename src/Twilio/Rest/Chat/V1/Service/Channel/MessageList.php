@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Chat\V1\Service\Channel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -72,6 +73,16 @@ class MessageList extends ListResource
      */
     private function _create(string $body, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $body, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $body, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -85,7 +96,7 @@ class MessageList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -136,6 +147,28 @@ class MessageList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the MessageInstance asynchronously
+     *
+     * @param string $body The message to send to the channel. Can also be an empty string or `null`, which sets the value as an empty string. You can send structured data in the body by serializing it as a string.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MessageInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $body, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $body, $options))->then(
+            function (Response $response): MessageInstance {
+                return new MessageInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['channelSid']
+                );
+            }
         );
     }
 

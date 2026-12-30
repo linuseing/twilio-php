@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,11 +52,21 @@ class MetadataList extends ListResource
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $uri = '/InsightsDomains/Conversations/Metadata';
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $uri, [], [], $headers, "fetch");
+        return ['GET', $uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -92,6 +103,24 @@ class MetadataList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the InsightsMetadataResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InsightsMetadataResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): InsightsMetadataResponseInstance {
+                return new InsightsMetadataResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

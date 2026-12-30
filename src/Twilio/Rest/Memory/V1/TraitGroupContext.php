@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -68,9 +69,19 @@ class TraitGroupContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -118,6 +129,26 @@ class TraitGroupContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the DeleteTraitGroup202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteTraitGroup202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): DeleteTraitGroup202ResponseInstance {
+                return new DeleteTraitGroup202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['traitGroupName']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -129,6 +160,16 @@ class TraitGroupContext extends InstanceContext
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _fetch(array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_fetchRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(array $options = []): array
     {
         
         $options = new Values($options);
@@ -145,7 +186,7 @@ class TraitGroupContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -195,6 +236,27 @@ class TraitGroupContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the FetchTraitGroup200ResponseInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to FetchTraitGroup200ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($options))->then(
+            function (Response $response): FetchTraitGroup200ResponseInstance {
+                return new FetchTraitGroup200ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['traitGroupName']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -209,12 +271,22 @@ class TraitGroupContext extends InstanceContext
      */
     private function _patch(PatchTraitGroupRequest $patchTraitGroupRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $patchTraitGroupRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(PatchTraitGroupRequest $patchTraitGroupRequest, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
         $data = $patchTraitGroupRequest->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -265,6 +337,28 @@ class TraitGroupContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the PatchTraitGroup202ResponseInstance asynchronously
+     *
+     * @param PatchTraitGroupRequest $patchTraitGroupRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PatchTraitGroup202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchTraitGroupRequest $patchTraitGroupRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $patchTraitGroupRequest, $options))->then(
+            function (Response $response): PatchTraitGroup202ResponseInstance {
+                return new PatchTraitGroup202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId'],
+                    $this->solution['traitGroupName']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -82,6 +83,17 @@ class SafelistInstance extends InstanceResource
     }
 
     /**
+     * Delete the SafelistInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SafelistInstance
      *
      * @return SafelistInstance Fetched SafelistInstance
@@ -91,6 +103,17 @@ class SafelistInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SafelistInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SafelistInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

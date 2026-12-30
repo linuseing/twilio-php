@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -54,6 +55,16 @@ class MessageCostEstimateList extends ListResource
      */
     private function _fetch(string $country, string $lookbackWindow): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest( $country,  $lookbackWindow));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(string $country, string $lookbackWindow): array
+    {
         
         $params = Values::of([
             'country' =>
@@ -63,7 +74,7 @@ class MessageCostEstimateList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -108,6 +119,26 @@ class MessageCostEstimateList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the MessageCostEstimateInstance asynchronously
+     *
+     * @param string $country The ISO-3166-1 alpha-2 country code to estimate for. Exactly one country is accepted.
+     * @param string $lookbackWindow The historical lookback window used to compute the estimate.
+     * @return PromiseInterface Resolves to MessageCostEstimateInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(string $country, string $lookbackWindow): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest( $country,  $lookbackWindow))->then(
+            function (Response $response): MessageCostEstimateInstance {
+                return new MessageCostEstimateInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

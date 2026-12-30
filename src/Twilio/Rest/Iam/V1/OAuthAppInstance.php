@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Iam\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -99,6 +100,17 @@ class OAuthAppInstance extends InstanceResource
     }
 
     /**
+     * Delete the OAuthAppInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Update the OAuthAppInstance
      *
      * @param IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest
@@ -109,6 +121,18 @@ class OAuthAppInstance extends InstanceResource
     {
 
         return $this->proxy()->update($iamV1AccountVendorOauthAppUpdateRequest);
+    }
+
+    /**
+     * Update the OAuthAppInstance asynchronously
+     *
+     * @param IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest
+     * @return PromiseInterface Resolves to OAuthAppInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(IamV1AccountVendorOauthAppUpdateRequest $iamV1AccountVendorOauthAppUpdateRequest): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($iamV1AccountVendorOauthAppUpdateRequest);
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trusthub\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,10 +53,20 @@ class A2PCampaignRegistrationList extends ListResource
      */
     private function _create(TrusthubV1A2pCampaignRegistrationRequest $trusthubV1A2pCampaignRegistrationRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $trusthubV1A2pCampaignRegistrationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(TrusthubV1A2pCampaignRegistrationRequest $trusthubV1A2pCampaignRegistrationRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $trusthubV1A2pCampaignRegistrationRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -96,6 +107,25 @@ class A2PCampaignRegistrationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the A2PCampaignRegistrationInstance asynchronously
+     *
+     * @param TrusthubV1A2pCampaignRegistrationRequest $trusthubV1A2pCampaignRegistrationRequest
+     * @return PromiseInterface Resolves to A2PCampaignRegistrationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(TrusthubV1A2pCampaignRegistrationRequest $trusthubV1A2pCampaignRegistrationRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $trusthubV1A2pCampaignRegistrationRequest))->then(
+            function (Response $response): A2PCampaignRegistrationInstance {
+                return new A2PCampaignRegistrationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Preview\HostedNumbers;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -61,6 +62,16 @@ class HostedNumberOrderList extends ListResource
      */
     private function _create(string $phoneNumber, bool $smsCapability, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $phoneNumber,  $smsCapability, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $phoneNumber, bool $smsCapability, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -102,7 +113,7 @@ class HostedNumberOrderList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -149,6 +160,27 @@ class HostedNumberOrderList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the HostedNumberOrderInstance asynchronously
+     *
+     * @param string $phoneNumber The number to host in [+E.164](https://en.wikipedia.org/wiki/E.164) format
+     * @param bool $smsCapability Used to specify that the SMS capability will be hosted on Twilio's platform.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to HostedNumberOrderInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $phoneNumber, bool $smsCapability, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $phoneNumber,  $smsCapability, $options))->then(
+            function (Response $response): HostedNumberOrderInstance {
+                return new HostedNumberOrderInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

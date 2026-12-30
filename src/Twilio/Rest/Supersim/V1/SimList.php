@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Supersim\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class SimList extends ListResource
      */
     private function _create(string $iccid, string $registrationCode): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $iccid,  $registrationCode));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $iccid, string $registrationCode): array
+    {
         
         $data = Values::of([
             'Iccid' =>
@@ -68,7 +79,7 @@ class SimList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -113,6 +124,26 @@ class SimList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SimInstance asynchronously
+     *
+     * @param string $iccid The [ICCID](https://en.wikipedia.org/wiki/Subscriber_identity_module#ICCID) of the Super SIM to be added to your Account.
+     * @param string $registrationCode The 10-digit code required to claim the Super SIM for your Account.
+     * @return PromiseInterface Resolves to SimInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $iccid, string $registrationCode): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $iccid,  $registrationCode))->then(
+            function (Response $response): SimInstance {
+                return new SimInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

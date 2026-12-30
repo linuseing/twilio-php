@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -93,6 +94,17 @@ class MessagingConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Delete the MessagingConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the MessagingConfigurationInstance
      *
      * @return MessagingConfigurationInstance Fetched MessagingConfigurationInstance
@@ -102,6 +114,17 @@ class MessagingConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the MessagingConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MessagingConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -115,6 +138,18 @@ class MessagingConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->update($messagingServiceSid);
+    }
+
+    /**
+     * Update the MessagingConfigurationInstance asynchronously
+     *
+     * @param string $messagingServiceSid The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource) to be used to send SMS to the country of this configuration.
+     * @return PromiseInterface Resolves to MessagingConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $messagingServiceSid): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($messagingServiceSid);
     }
 
     /**

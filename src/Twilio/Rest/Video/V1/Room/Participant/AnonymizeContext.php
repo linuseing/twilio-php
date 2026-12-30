@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1\Room\Participant;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -64,9 +65,19 @@ class AnonymizeContext extends InstanceContext
      */
     private function _update(): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], [], $headers, "update");
+        return ['POST', $this->uri, [], [], $headers, "update"];
     }
 
     /**
@@ -111,6 +122,26 @@ class AnonymizeContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the AnonymizeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AnonymizeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest())->then(
+            function (Response $response): AnonymizeInstance {
+                return new AnonymizeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['roomSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

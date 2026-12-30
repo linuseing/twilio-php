@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,10 +52,20 @@ class OutboundReportList extends ListResource
      */
     private function _create(?InsightsV2CreatePhoneNumbersReportRequest $insightsV2CreatePhoneNumbersReportRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($insightsV2CreatePhoneNumbersReportRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?InsightsV2CreatePhoneNumbersReportRequest $insightsV2CreatePhoneNumbersReportRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $insightsV2CreatePhoneNumbersReportRequest ? $insightsV2CreatePhoneNumbersReportRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -93,6 +104,25 @@ class OutboundReportList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the OutboundReportInstance asynchronously
+     *
+     * @param ?InsightsV2CreatePhoneNumbersReportRequest $insightsV2CreatePhoneNumbersReportRequest
+     * @return PromiseInterface Resolves to OutboundReportInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?InsightsV2CreatePhoneNumbersReportRequest $insightsV2CreatePhoneNumbersReportRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($insightsV2CreatePhoneNumbersReportRequest))->then(
+            function (Response $response): OutboundReportInstance {
+                return new OutboundReportInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -71,9 +72,19 @@ class IpAccessControlListContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -109,6 +120,21 @@ class IpAccessControlListContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the IpAccessControlListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -119,9 +145,19 @@ class IpAccessControlListContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -167,6 +203,26 @@ class IpAccessControlListContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the IpAccessControlListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to IpAccessControlListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): IpAccessControlListInstance {
+                return new IpAccessControlListInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -179,6 +235,16 @@ class IpAccessControlListContext extends InstanceContext
      */
     private function _update(string $friendlyName): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $friendlyName));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $friendlyName): array
+    {
         
         $data = Values::of([
             'FriendlyName' =>
@@ -186,7 +252,7 @@ class IpAccessControlListContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -233,6 +299,27 @@ class IpAccessControlListContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the IpAccessControlListInstance asynchronously
+     *
+     * @param string $friendlyName A human readable descriptive text, up to 255 characters long.
+     * @return PromiseInterface Resolves to IpAccessControlListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $friendlyName))->then(
+            function (Response $response): IpAccessControlListInstance {
+                return new IpAccessControlListInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

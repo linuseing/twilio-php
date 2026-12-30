@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1\Room\Participant;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -98,6 +99,17 @@ class SubscribedTrackInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SubscribedTrackInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SubscribedTrackInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

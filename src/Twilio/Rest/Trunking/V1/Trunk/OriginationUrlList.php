@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trunking\V1\Trunk;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -72,6 +73,16 @@ class OriginationUrlList extends ListResource
      */
     private function _create(int $weight, int $priority, bool $enabled, string $friendlyName, string $sipUrl): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $weight,  $priority,  $enabled,  $friendlyName,  $sipUrl));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(int $weight, int $priority, bool $enabled, string $friendlyName, string $sipUrl): array
+    {
         
         $data = Values::of([
             'Weight' =>
@@ -87,7 +98,7 @@ class OriginationUrlList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -148,6 +159,30 @@ class OriginationUrlList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the OriginationUrlInstance asynchronously
+     *
+     * @param int $weight The value that determines the relative share of the load the URI should receive compared to other URIs with the same priority. Can be an integer from 1 to 65535, inclusive, and the default is 10. URLs with higher values receive more load than those with lower ones with the same priority.
+     * @param int $priority The relative importance of the URI. Can be an integer from 0 to 65535, inclusive, and the default is 10. The lowest number represents the most important URI.
+     * @param bool $enabled Whether the URL is enabled. The default is `true`.
+     * @param string $friendlyName A descriptive string that you create to describe the resource. It can be up to 64 characters long.
+     * @param string $sipUrl The SIP address you want Twilio to route your Origination calls to. This must be a `sip:` schema.
+     * @return PromiseInterface Resolves to OriginationUrlInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(int $weight, int $priority, bool $enabled, string $friendlyName, string $sipUrl): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $weight,  $priority,  $enabled,  $friendlyName,  $sipUrl))->then(
+            function (Response $response): OriginationUrlInstance {
+                return new OriginationUrlInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['trunkSid']
+                );
+            }
         );
     }
 

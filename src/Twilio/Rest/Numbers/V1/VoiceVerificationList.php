@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,10 +53,20 @@ class VoiceVerificationList extends ListResource
      */
     private function _create(NumbersV1VoiceVerificationRequest $numbersV1VoiceVerificationRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $numbersV1VoiceVerificationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(NumbersV1VoiceVerificationRequest $numbersV1VoiceVerificationRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $numbersV1VoiceVerificationRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -96,6 +107,25 @@ class VoiceVerificationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the VoiceVerificationInstance asynchronously
+     *
+     * @param NumbersV1VoiceVerificationRequest $numbersV1VoiceVerificationRequest
+     * @return PromiseInterface Resolves to VoiceVerificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(NumbersV1VoiceVerificationRequest $numbersV1VoiceVerificationRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $numbersV1VoiceVerificationRequest))->then(
+            function (Response $response): VoiceVerificationInstance {
+                return new VoiceVerificationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -93,6 +94,17 @@ class DomainCertsInstance extends InstanceResource
     }
 
     /**
+     * Delete the DomainCertsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the DomainCertsInstance
      *
      * @return DomainCertsInstance Fetched DomainCertsInstance
@@ -102,6 +114,17 @@ class DomainCertsInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the DomainCertsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DomainCertsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -115,6 +138,18 @@ class DomainCertsInstance extends InstanceResource
     {
 
         return $this->proxy()->update($tlsCert);
+    }
+
+    /**
+     * Update the DomainCertsInstance asynchronously
+     *
+     * @param string $tlsCert Contains the full TLS certificate and private for this domain in PEM format: https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail. Twilio uses this information to process HTTPS traffic sent to your domain.
+     * @return PromiseInterface Resolves to DomainCertsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $tlsCert): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($tlsCert);
     }
 
     /**

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\PluginConfiguration;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -110,6 +111,18 @@ class ConfiguredPluginInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch($options);
+    }
+
+    /**
+     * Fetch the ConfiguredPluginInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ConfiguredPluginInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync($options);
     }
 
     /**

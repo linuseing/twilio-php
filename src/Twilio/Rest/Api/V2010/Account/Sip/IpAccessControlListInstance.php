@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -96,6 +97,17 @@ class IpAccessControlListInstance extends InstanceResource
     }
 
     /**
+     * Delete the IpAccessControlListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the IpAccessControlListInstance
      *
      * @return IpAccessControlListInstance Fetched IpAccessControlListInstance
@@ -105,6 +117,17 @@ class IpAccessControlListInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the IpAccessControlListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to IpAccessControlListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -118,6 +141,18 @@ class IpAccessControlListInstance extends InstanceResource
     {
 
         return $this->proxy()->update($friendlyName);
+    }
+
+    /**
+     * Update the IpAccessControlListInstance asynchronously
+     *
+     * @param string $friendlyName A human readable descriptive text, up to 255 characters long.
+     * @return PromiseInterface Resolves to IpAccessControlListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($friendlyName);
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Notify\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -70,6 +71,16 @@ class BindingList extends ListResource
      */
     private function _create(string $identity, string $bindingType, string $address, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $identity,  $bindingType,  $address, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $identity, string $bindingType, string $address, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -91,7 +102,7 @@ class BindingList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -146,6 +157,29 @@ class BindingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BindingInstance asynchronously
+     *
+     * @param string $identity The `identity` value that uniquely identifies the new resource's [User](https://www.twilio.com/docs/chat/rest/user-resource) within the [Service](https://www.twilio.com/docs/notify/api/service-resource). Up to 20 Bindings can be created for the same Identity in a given Service.
+     * @param string $bindingType
+     * @param string $address The channel-specific address. For APNS, the device token. For FCM and GCM, the registration token. For SMS, a phone number in E.164 format. For Facebook Messenger, the Messenger ID of the user or a phone number in E.164 format.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to BindingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $identity, string $bindingType, string $address, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $identity,  $bindingType,  $address, $options))->then(
+            function (Response $response): BindingInstance {
+                return new BindingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

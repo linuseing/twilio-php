@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Chat\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -68,6 +69,16 @@ class RoleList extends ListResource
      */
     private function _create(string $friendlyName, string $type, array $permission): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $type, $permission));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $type, array $permission): array
+    {
         
         $data = Values::of([
             'FriendlyName' =>
@@ -79,7 +90,7 @@ class RoleList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -132,6 +143,28 @@ class RoleList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the RoleInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the new resource. It can be up to 64 characters long.
+     * @param string $type
+     * @param string[] $permission A permission that you grant to the new role. Only one permission can be granted per parameter. To assign more than one permission, repeat this parameter for each permission value. The values for this parameter depend on the role's `type` and are described in the documentation.
+     * @return PromiseInterface Resolves to RoleInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $type, array $permission): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $type, $permission))->then(
+            function (Response $response): RoleInstance {
+                return new RoleInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -54,13 +55,23 @@ class LookupList extends ListResource
      */
     private function _create(string $storeId, Identifier $identifier): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId,  $identifier));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, Identifier $identifier): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles/Lookup';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $identifier->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -105,6 +116,27 @@ class LookupList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateProfilesLookup200ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param Identifier $identifier
+     * @return PromiseInterface Resolves to CreateProfilesLookup200ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, Identifier $identifier): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId,  $identifier))->then(
+            function (Response $response) use ($storeId): CreateProfilesLookup200ResponseInstance {
+                return new CreateProfilesLookup200ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

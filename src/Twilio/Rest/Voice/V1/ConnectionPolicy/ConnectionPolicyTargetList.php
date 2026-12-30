@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V1\ConnectionPolicy;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -66,6 +67,16 @@ class ConnectionPolicyTargetList extends ListResource
      */
     private function _create(string $target, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $target, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $target, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -83,7 +94,7 @@ class ConnectionPolicyTargetList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -130,6 +141,27 @@ class ConnectionPolicyTargetList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ConnectionPolicyTargetInstance asynchronously
+     *
+     * @param string $target The SIP address you want Twilio to route your calls to. This must be a `sip:` schema. `sips` is NOT supported.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ConnectionPolicyTargetInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $target, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $target, $options))->then(
+            function (Response $response): ConnectionPolicyTargetInstance {
+                return new ConnectionPolicyTargetInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['connectionPolicySid']
+                );
+            }
         );
     }
 

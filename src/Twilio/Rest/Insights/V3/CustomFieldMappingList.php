@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,12 +59,22 @@ class CustomFieldMappingList extends ListResource
      */
     private function _create(CustomFieldMappingRequest $customFieldMappingRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $customFieldMappingRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(CustomFieldMappingRequest $customFieldMappingRequest): array
+    {
         
         $uri = '/ControlPlane/ConversationInsights/CustomFieldMappings';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $customFieldMappingRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class CustomFieldMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CustomFieldMappingResponseInstance asynchronously
+     *
+     * @param CustomFieldMappingRequest $customFieldMappingRequest
+     * @return PromiseInterface Resolves to CustomFieldMappingResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(CustomFieldMappingRequest $customFieldMappingRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $customFieldMappingRequest))->then(
+            function (Response $response): CustomFieldMappingResponseInstance {
+                return new CustomFieldMappingResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

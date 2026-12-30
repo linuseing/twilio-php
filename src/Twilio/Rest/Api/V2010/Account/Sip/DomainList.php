@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -65,6 +66,16 @@ class DomainList extends ListResource
      */
     private function _create(string $domainName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $domainName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $domainName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -98,7 +109,7 @@ class DomainList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -143,6 +154,27 @@ class DomainList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the DomainInstance asynchronously
+     *
+     * @param string $domainName The unique address you reserve on Twilio to which you route your SIP traffic. Domain names can contain letters, digits, and \\\"-\\\" and must end with `sip.twilio.com`.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to DomainInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $domainName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $domainName, $options))->then(
+            function (Response $response): DomainInstance {
+                return new DomainInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid']
+                );
+            }
         );
     }
 

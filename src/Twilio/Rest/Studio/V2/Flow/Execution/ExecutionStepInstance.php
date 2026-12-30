@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Studio\V2\Flow\Execution;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -109,6 +110,17 @@ class ExecutionStepInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ExecutionStepInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ExecutionStepInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

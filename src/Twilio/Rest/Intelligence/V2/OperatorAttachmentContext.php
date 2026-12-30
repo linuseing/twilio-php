@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -64,9 +65,19 @@ class OperatorAttachmentContext extends InstanceContext
      */
     private function _create(): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], [], $headers, "create");
+        return ['POST', $this->uri, [], [], $headers, "create"];
     }
 
     /**
@@ -114,6 +125,26 @@ class OperatorAttachmentContext extends InstanceContext
         );
     }
 
+    /**
+     * Create the OperatorAttachmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to OperatorAttachmentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest())->then(
+            function (Response $response): OperatorAttachmentInstance {
+                return new OperatorAttachmentInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['operatorSid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Delete
@@ -125,9 +156,19 @@ class OperatorAttachmentContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -162,6 +203,21 @@ class OperatorAttachmentContext extends InstanceContext
             null,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Delete the OperatorAttachmentInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
         );
     }
 

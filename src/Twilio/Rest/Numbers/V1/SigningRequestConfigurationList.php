@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -56,10 +57,20 @@ class SigningRequestConfigurationList extends ListResource
      */
     private function _create(?array $body = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($body));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?array $body = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $body ? $body->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -98,6 +109,25 @@ class SigningRequestConfigurationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SigningRequestConfigurationInstance asynchronously
+     *
+     * @param ?array $body
+     * @return PromiseInterface Resolves to SigningRequestConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?array $body = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($body))->then(
+            function (Response $response): SigningRequestConfigurationInstance {
+                return new SigningRequestConfigurationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

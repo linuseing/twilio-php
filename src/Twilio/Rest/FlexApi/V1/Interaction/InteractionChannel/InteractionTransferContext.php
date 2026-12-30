@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1\Interaction\InteractionChannel;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -70,9 +71,19 @@ class InteractionTransferContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -124,6 +135,27 @@ class InteractionTransferContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the InteractionTransferInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InteractionTransferInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): InteractionTransferInstance {
+                return new InteractionTransferInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['interactionSid'],
+                    $this->solution['channelSid'],
+                    $this->solution['sid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -137,10 +169,20 @@ class InteractionTransferContext extends InstanceContext
      */
     private function _update(?array $body = null): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($body));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(?array $body = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $body ? $body->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -191,6 +233,28 @@ class InteractionTransferContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the InteractionTransferInstance asynchronously
+     *
+     * @param ?array $body
+     * @return PromiseInterface Resolves to InteractionTransferInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(?array $body = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($body))->then(
+            function (Response $response): InteractionTransferInstance {
+                return new InteractionTransferInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['interactionSid'],
+                    $this->solution['channelSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

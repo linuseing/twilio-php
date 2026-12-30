@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class CompositionHookList extends ListResource
      */
     private function _create(string $friendlyName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -86,7 +97,7 @@ class CompositionHookList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -129,6 +140,26 @@ class CompositionHookList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CompositionHookInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the resource. It can be up to  100 characters long and it must be unique within the account.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CompositionHookInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName, $options))->then(
+            function (Response $response): CompositionHookInstance {
+                return new CompositionHookInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

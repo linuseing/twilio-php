@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Studio\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -63,6 +64,16 @@ class FlowList extends ListResource
      */
     private function _create(string $friendlyName, string $status, array $definition, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $status,  $definition, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $status, array $definition, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -80,7 +91,7 @@ class FlowList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -131,6 +142,28 @@ class FlowList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the FlowInstance asynchronously
+     *
+     * @param string $friendlyName The string that you assigned to describe the Flow.
+     * @param string $status
+     * @param array $definition JSON representation of flow definition.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to FlowInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $status, array $definition, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $status,  $definition, $options))->then(
+            function (Response $response): FlowInstance {
+                return new FlowInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

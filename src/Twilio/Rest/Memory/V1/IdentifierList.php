@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -59,6 +60,16 @@ class IdentifierList extends ListResource
      */
     private function _create(string $storeId, string $profileId, Identifier $identifier): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId, $profileId,  $identifier));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, string $profileId, Identifier $identifier): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles/' . \rawurlencode($profileId)
@@ -66,7 +77,7 @@ class IdentifierList extends ListResource
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $identifier->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -115,6 +126,29 @@ class IdentifierList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateProfileIdentifier202ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param string $profileId The unique identifier for the profile using Twilio Type ID (TTID) format.
+     * @param Identifier $identifier
+     * @return PromiseInterface Resolves to CreateProfileIdentifier202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, string $profileId, Identifier $identifier): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId, $profileId,  $identifier))->then(
+            function (Response $response) use ($storeId, $profileId): CreateProfileIdentifier202ResponseInstance {
+                return new CreateProfileIdentifier202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId,
+                    $profileId
+                );
+            }
         );
     }
 

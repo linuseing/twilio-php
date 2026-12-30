@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service\RateLimit;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -72,6 +73,16 @@ class BucketList extends ListResource
      */
     private function _create(int $max, int $interval): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $max,  $interval));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(int $max, int $interval): array
+    {
         
         $data = Values::of([
             'Max' =>
@@ -81,7 +92,7 @@ class BucketList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -134,6 +145,28 @@ class BucketList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BucketInstance asynchronously
+     *
+     * @param int $max Maximum number of requests permitted in during the interval.
+     * @param int $interval Number of seconds that the rate limit will be enforced over.
+     * @return PromiseInterface Resolves to BucketInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(int $max, int $interval): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $max,  $interval))->then(
+            function (Response $response): BucketInstance {
+                return new BucketInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['rateLimitSid']
+                );
+            }
         );
     }
 

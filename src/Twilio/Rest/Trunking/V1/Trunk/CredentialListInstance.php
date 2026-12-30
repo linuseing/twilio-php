@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Trunking\V1\Trunk;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -93,6 +94,17 @@ class CredentialListInstance extends InstanceResource
     }
 
     /**
+     * Delete the CredentialListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CredentialListInstance
      *
      * @return CredentialListInstance Fetched CredentialListInstance
@@ -102,6 +114,17 @@ class CredentialListInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CredentialListInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CredentialListInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

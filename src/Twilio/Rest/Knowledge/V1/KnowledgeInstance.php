@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Knowledge\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -104,6 +105,17 @@ class KnowledgeInstance extends InstanceResource
     }
 
     /**
+     * Delete the KnowledgeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the KnowledgeInstance
      *
      * @return KnowledgeInstance Fetched KnowledgeInstance
@@ -116,6 +128,17 @@ class KnowledgeInstance extends InstanceResource
     }
 
     /**
+     * Fetch the KnowledgeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the KnowledgeInstance
      *
      * @return KnowledgeInstance Updated KnowledgeInstance
@@ -125,6 +148,17 @@ class KnowledgeInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the KnowledgeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

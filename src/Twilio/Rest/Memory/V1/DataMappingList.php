@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,13 +60,23 @@ class DataMappingList extends ListResource
      */
     private function _create(string $storeId, CreateDataMappingInput $createDataMappingInput): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId,  $createDataMappingInput));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, CreateDataMappingInput $createDataMappingInput): array
+    {
         
         $uri = '/ControlPlane/Stores/' . \rawurlencode($storeId)
         .'/DataMappings';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createDataMappingInput->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,27 @@ class DataMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateDataMapping202ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param CreateDataMappingInput $createDataMappingInput
+     * @return PromiseInterface Resolves to CreateDataMapping202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, CreateDataMappingInput $createDataMappingInput): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId,  $createDataMappingInput))->then(
+            function (Response $response) use ($storeId): CreateDataMapping202ResponseInstance {
+                return new CreateDataMapping202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -54,6 +55,16 @@ class TypingIndicatorList extends ListResource
      */
     private function _create(string $channel, string $messageId): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $channel,  $messageId));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $channel, string $messageId): array
+    {
         
         $data = Values::of([
             'channel' =>
@@ -63,7 +74,7 @@ class TypingIndicatorList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -108,6 +119,26 @@ class TypingIndicatorList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TypingIndicatorInstance asynchronously
+     *
+     * @param string $channel Shared channel identifier
+     * @param string $messageId Message SID that identifies the conversation thread for the typing indicator. Must be a valid Twilio Message SID (SM*) or Media SID (MM*) from an existing WhatsApp conversation.
+     * @return PromiseInterface Resolves to TypingIndicatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $channel, string $messageId): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $channel,  $messageId))->then(
+            function (Response $response): TypingIndicatorInstance {
+                return new TypingIndicatorInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

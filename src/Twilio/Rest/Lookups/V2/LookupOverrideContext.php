@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Lookups\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -65,10 +66,20 @@ class LookupOverrideContext extends InstanceContext
      */
     private function _create(?OverridesRequest $overridesRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($overridesRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?OverridesRequest $overridesRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $overridesRequest ? $overridesRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -118,6 +129,27 @@ class LookupOverrideContext extends InstanceContext
         );
     }
 
+    /**
+     * Create the LookupOverrideInstance asynchronously
+     *
+     * @param ?OverridesRequest $overridesRequest
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?OverridesRequest $overridesRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($overridesRequest))->then(
+            function (Response $response): LookupOverrideInstance {
+                return new LookupOverrideInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['field'],
+                    $this->solution['phoneNumber']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Delete
@@ -129,9 +161,19 @@ class LookupOverrideContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -169,6 +211,21 @@ class LookupOverrideContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -180,9 +237,19 @@ class LookupOverrideContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -230,6 +297,26 @@ class LookupOverrideContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the LookupOverrideInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): LookupOverrideInstance {
+                return new LookupOverrideInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['field'],
+                    $this->solution['phoneNumber']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -242,10 +329,20 @@ class LookupOverrideContext extends InstanceContext
      */
     private function _update(?OverridesRequest $overridesRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($overridesRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(?OverridesRequest $overridesRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $overridesRequest ? $overridesRequest->toArray() : [];
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -292,6 +389,27 @@ class LookupOverrideContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the LookupOverrideInstance asynchronously
+     *
+     * @param ?OverridesRequest $overridesRequest
+     * @return PromiseInterface Resolves to LookupOverrideInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(?OverridesRequest $overridesRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($overridesRequest))->then(
+            function (Response $response): LookupOverrideInstance {
+                return new LookupOverrideInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['field'],
+                    $this->solution['phoneNumber']
+                );
+            }
         );
     }
 

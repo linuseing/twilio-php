@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Call;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -67,6 +68,16 @@ class UserDefinedMessageList extends ListResource
      */
     private function _create(string $content, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $content, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $content, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -78,7 +89,7 @@ class UserDefinedMessageList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -127,6 +138,28 @@ class UserDefinedMessageList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the UserDefinedMessageInstance asynchronously
+     *
+     * @param string $content The User Defined Message in the form of URL-encoded JSON string.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UserDefinedMessageInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $content, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $content, $options))->then(
+            function (Response $response): UserDefinedMessageInstance {
+                return new UserDefinedMessageInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['callSid']
+                );
+            }
         );
     }
 

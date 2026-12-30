@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Sync\V1\Service\Document;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -96,6 +97,17 @@ class DocumentPermissionInstance extends InstanceResource
     }
 
     /**
+     * Delete the DocumentPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the DocumentPermissionInstance
      *
      * @return DocumentPermissionInstance Fetched DocumentPermissionInstance
@@ -105,6 +117,17 @@ class DocumentPermissionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the DocumentPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DocumentPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -120,6 +143,20 @@ class DocumentPermissionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($read, $write, $manage);
+    }
+
+    /**
+     * Update the DocumentPermissionInstance asynchronously
+     *
+     * @param bool $read Whether the identity can read the Sync Document. Default value is `false`.
+     * @param bool $write Whether the identity can update the Sync Document. Default value is `false`.
+     * @param bool $manage Whether the identity can delete the Sync Document. Default value is `false`.
+     * @return PromiseInterface Resolves to DocumentPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $read, bool $write, bool $manage): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($read, $write, $manage);
     }
 
     /**

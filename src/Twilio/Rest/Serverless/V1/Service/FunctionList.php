@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Serverless\V1\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -63,6 +64,16 @@ class FunctionList extends ListResource
      */
     private function _create(string $friendlyName): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName): array
+    {
         
         $data = Values::of([
             'FriendlyName' =>
@@ -70,7 +81,7 @@ class FunctionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -115,6 +126,26 @@ class FunctionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the FunctionInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the Function resource. It can be a maximum of 255 characters.
+     * @return PromiseInterface Resolves to FunctionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName))->then(
+            function (Response $response): FunctionInstance {
+                return new FunctionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

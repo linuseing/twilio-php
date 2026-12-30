@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Conversations\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,13 +59,23 @@ class CommunicationList extends ListResource
      */
     private function _create(string $conversationId, ?CreateCommunicationInConversationRequest $createCommunicationInConversationRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($conversationId, $createCommunicationInConversationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $conversationId, ?CreateCommunicationInConversationRequest $createCommunicationInConversationRequest = null): array
+    {
         
         $uri = '/Conversations/' . \rawurlencode($conversationId)
         .'/Communications';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createCommunicationInConversationRequest ? $createCommunicationInConversationRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -107,6 +118,27 @@ class CommunicationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ListCommunicationByConversation200ResponseCommunicationsInstance asynchronously
+     *
+     * @param string $conversationId
+     * @param ?CreateCommunicationInConversationRequest $createCommunicationInConversationRequest
+     * @return PromiseInterface Resolves to ListCommunicationByConversation200ResponseCommunicationsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $conversationId, ?CreateCommunicationInConversationRequest $createCommunicationInConversationRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($conversationId, $createCommunicationInConversationRequest))->then(
+            function (Response $response) use ($conversationId): ListCommunicationByConversation200ResponseCommunicationsInstance {
+                return new ListCommunicationByConversation200ResponseCommunicationsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $conversationId
+                );
+            }
         );
     }
 

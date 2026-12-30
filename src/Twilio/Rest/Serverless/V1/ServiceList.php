@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Serverless\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -61,6 +62,16 @@ class ServiceList extends ListResource
      */
     private function _create(string $uniqueName, string $friendlyName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $uniqueName,  $friendlyName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $uniqueName, string $friendlyName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -76,7 +87,7 @@ class ServiceList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class ServiceList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ServiceInstance asynchronously
+     *
+     * @param string $uniqueName A user-defined string that uniquely identifies the Service resource. It can be used as an alternative to the `sid` in the URL path to address the Service resource. This value must be 50 characters or less in length and be unique.
+     * @param string $friendlyName A descriptive string that you create to describe the Service resource. It can be a maximum of 255 characters.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ServiceInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $uniqueName, string $friendlyName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $uniqueName,  $friendlyName, $options))->then(
+            function (Response $response): ServiceInstance {
+                return new ServiceInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

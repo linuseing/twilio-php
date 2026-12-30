@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Knowledge\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -57,10 +58,20 @@ class KnowledgeList extends ListResource
      */
     private function _create(KnowledgeV1ServiceCreateKnowledgeRequest $knowledgeV1ServiceCreateKnowledgeRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $knowledgeV1ServiceCreateKnowledgeRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(KnowledgeV1ServiceCreateKnowledgeRequest $knowledgeV1ServiceCreateKnowledgeRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $knowledgeV1ServiceCreateKnowledgeRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -101,6 +112,25 @@ class KnowledgeList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the KnowledgeInstance asynchronously
+     *
+     * @param KnowledgeV1ServiceCreateKnowledgeRequest $knowledgeV1ServiceCreateKnowledgeRequest
+     * @return PromiseInterface Resolves to KnowledgeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(KnowledgeV1ServiceCreateKnowledgeRequest $knowledgeV1ServiceCreateKnowledgeRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $knowledgeV1ServiceCreateKnowledgeRequest))->then(
+            function (Response $response): KnowledgeInstance {
+                return new KnowledgeInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

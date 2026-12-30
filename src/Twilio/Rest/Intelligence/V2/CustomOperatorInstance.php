@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -102,6 +103,17 @@ class CustomOperatorInstance extends InstanceResource
     }
 
     /**
+     * Delete the CustomOperatorInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CustomOperatorInstance
      *
      * @return CustomOperatorInstance Fetched CustomOperatorInstance
@@ -111,6 +123,17 @@ class CustomOperatorInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CustomOperatorInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CustomOperatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -126,6 +149,20 @@ class CustomOperatorInstance extends InstanceResource
     {
 
         return $this->proxy()->update($friendlyName, $config, $options);
+    }
+
+    /**
+     * Update the CustomOperatorInstance asynchronously
+     *
+     * @param string $friendlyName A human-readable name of this resource, up to 64 characters.
+     * @param array $config Operator configuration, following the schema defined by the Operator Type.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CustomOperatorInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName, array $config, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($friendlyName, $config, $options);
     }
 
     /**

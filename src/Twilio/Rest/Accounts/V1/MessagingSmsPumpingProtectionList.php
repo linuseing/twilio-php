@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -52,9 +53,19 @@ class MessagingSmsPumpingProtectionList extends ListResource
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -94,6 +105,24 @@ class MessagingSmsPumpingProtectionList extends ListResource
         );
     }
 
+    /**
+     * Fetch the MessagingSmsPumpingProtectionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to MessagingSmsPumpingProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): MessagingSmsPumpingProtectionInstance {
+                return new MessagingSmsPumpingProtectionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -105,6 +134,16 @@ class MessagingSmsPumpingProtectionList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _update(string $protectionMode, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_updateRequest( $protectionMode, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $protectionMode, array $options = []): array
     {
         
         $options = new Values($options);
@@ -121,7 +160,7 @@ class MessagingSmsPumpingProtectionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -164,6 +203,26 @@ class MessagingSmsPumpingProtectionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the MessagingSmsPumpingProtectionInstance asynchronously
+     *
+     * @param string $protectionMode Protection mode for SMS pumping protection. Options: sms-pumping-protection, disabled.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MessagingSmsPumpingProtectionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $protectionMode, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $protectionMode, $options))->then(
+            function (Response $response): MessagingSmsPumpingProtectionInstance {
+                return new MessagingSmsPumpingProtectionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

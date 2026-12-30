@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Taskrouter\V1\Workspace;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -68,6 +69,16 @@ class TaskChannelList extends ListResource
      */
     private function _create(string $friendlyName, string $uniqueName, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $friendlyName,  $uniqueName, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $friendlyName, string $uniqueName, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -81,7 +92,7 @@ class TaskChannelList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -132,6 +143,28 @@ class TaskChannelList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TaskChannelInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the Task Channel. It can be up to 64 characters long.
+     * @param string $uniqueName An application-defined string that uniquely identifies the Task Channel, such as `voice` or `sms`.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to TaskChannelInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $friendlyName, string $uniqueName, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $friendlyName,  $uniqueName, $options))->then(
+            function (Response $response): TaskChannelInstance {
+                return new TaskChannelInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['workspaceSid']
+                );
+            }
         );
     }
 

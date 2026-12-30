@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip\CredentialList;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -71,6 +72,16 @@ class CredentialList extends ListResource
      */
     private function _create(string $username, string $password): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $username,  $password));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $username, string $password): array
+    {
         
         $data = Values::of([
             'Username' =>
@@ -80,7 +91,7 @@ class CredentialList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -131,6 +142,28 @@ class CredentialList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CredentialInstance asynchronously
+     *
+     * @param string $username The username that will be passed when authenticating SIP requests. The username should be sent in response to Twilio's challenge of the initial INVITE. It can be up to 32 characters long.
+     * @param string $password The password that the username will use when authenticating SIP requests. The password must be a minimum of 12 characters, contain at least 1 digit, and have mixed case. (eg `IWasAtSignal2018`)
+     * @return PromiseInterface Resolves to CredentialInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $username, string $password): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $username,  $password))->then(
+            function (Response $response): CredentialInstance {
+                return new CredentialInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['credentialListSid']
+                );
+            }
         );
     }
 

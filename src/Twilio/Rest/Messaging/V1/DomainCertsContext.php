@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -58,9 +59,19 @@ class DomainCertsContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -96,6 +107,21 @@ class DomainCertsContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the DomainCertsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -106,9 +132,19 @@ class DomainCertsContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -152,6 +188,25 @@ class DomainCertsContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the DomainCertsInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DomainCertsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): DomainCertsInstance {
+                return new DomainCertsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['domainSid']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -164,6 +219,16 @@ class DomainCertsContext extends InstanceContext
      */
     private function _update(string $tlsCert): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $tlsCert));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $tlsCert): array
+    {
         
         $data = Values::of([
             'TlsCert' =>
@@ -171,7 +236,7 @@ class DomainCertsContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -216,6 +281,26 @@ class DomainCertsContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the DomainCertsInstance asynchronously
+     *
+     * @param string $tlsCert Contains the full TLS certificate and private for this domain in PEM format: https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail. Twilio uses this information to process HTTPS traffic sent to your domain.
+     * @return PromiseInterface Resolves to DomainCertsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $tlsCert): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $tlsCert))->then(
+            function (Response $response): DomainCertsInstance {
+                return new DomainCertsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['domainSid']
+                );
+            }
         );
     }
 

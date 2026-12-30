@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,10 +53,20 @@ class SenderIdRegistrationList extends ListResource
      */
     private function _create(NumbersV1CreateEmbeddedRegistrationRequest $numbersV1CreateEmbeddedRegistrationRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $numbersV1CreateEmbeddedRegistrationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(NumbersV1CreateEmbeddedRegistrationRequest $numbersV1CreateEmbeddedRegistrationRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $numbersV1CreateEmbeddedRegistrationRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -96,6 +107,25 @@ class SenderIdRegistrationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SenderIdRegistrationInstance asynchronously
+     *
+     * @param NumbersV1CreateEmbeddedRegistrationRequest $numbersV1CreateEmbeddedRegistrationRequest
+     * @return PromiseInterface Resolves to SenderIdRegistrationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(NumbersV1CreateEmbeddedRegistrationRequest $numbersV1CreateEmbeddedRegistrationRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $numbersV1CreateEmbeddedRegistrationRequest))->then(
+            function (Response $response): SenderIdRegistrationInstance {
+                return new SenderIdRegistrationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

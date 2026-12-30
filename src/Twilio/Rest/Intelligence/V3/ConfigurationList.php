@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,12 +59,22 @@ class ConfigurationList extends ListResource
      */
     private function _create(CreateConfigurationRequest $createConfigurationRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $createConfigurationRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(CreateConfigurationRequest $createConfigurationRequest): array
+    {
         
         $uri = '/ControlPlane/Configurations';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createConfigurationRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class ConfigurationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateConfiguration201ResponseInstance asynchronously
+     *
+     * @param CreateConfigurationRequest $createConfigurationRequest
+     * @return PromiseInterface Resolves to CreateConfiguration201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(CreateConfigurationRequest $createConfigurationRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $createConfigurationRequest))->then(
+            function (Response $response): CreateConfiguration201ResponseInstance {
+                return new CreateConfiguration201ResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

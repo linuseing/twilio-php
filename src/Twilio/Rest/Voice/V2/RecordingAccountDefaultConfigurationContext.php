@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -53,10 +54,20 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
      */
     private function _create(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($voiceV2AccountDefaultConfigurationRecordingRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $voiceV2AccountDefaultConfigurationRecordingRequest ? $voiceV2AccountDefaultConfigurationRecordingRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -98,6 +109,25 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
         );
     }
 
+    /**
+     * Create the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @param ?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($voiceV2AccountDefaultConfigurationRecordingRequest))->then(
+            function (Response $response): RecordingAccountDefaultConfigurationInstance {
+                return new RecordingAccountDefaultConfigurationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Delete
@@ -107,9 +137,19 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -143,6 +183,21 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -152,9 +207,19 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -194,6 +259,24 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): RecordingAccountDefaultConfigurationInstance {
+                return new RecordingAccountDefaultConfigurationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -204,10 +287,20 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
      */
     private function _update(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest($voiceV2AccountDefaultConfigurationRecordingRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $voiceV2AccountDefaultConfigurationRecordingRequest ? $voiceV2AccountDefaultConfigurationRecordingRequest->toArray() : [];
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -246,6 +339,25 @@ class RecordingAccountDefaultConfigurationContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @param ?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(?VoiceV2AccountDefaultConfigurationRecordingRequest $voiceV2AccountDefaultConfigurationRecordingRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest($voiceV2AccountDefaultConfigurationRecordingRequest))->then(
+            function (Response $response): RecordingAccountDefaultConfigurationInstance {
+                return new RecordingAccountDefaultConfigurationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

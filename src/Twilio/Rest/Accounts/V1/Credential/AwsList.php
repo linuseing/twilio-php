@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1\Credential;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -58,6 +59,16 @@ class AwsList extends ListResource
      */
     private function _create(string $credentials, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $credentials, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $credentials, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -71,7 +82,7 @@ class AwsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -114,6 +125,26 @@ class AwsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AwsInstance asynchronously
+     *
+     * @param string $credentials A string that contains the AWS access credentials in the format `<AWS_ACCESS_KEY_ID>:<AWS_SECRET_ACCESS_KEY>`. For example, `AKIAIOSFODNN7EXAMPLE:wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to AwsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $credentials, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $credentials, $options))->then(
+            function (Response $response): AwsInstance {
+                return new AwsInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

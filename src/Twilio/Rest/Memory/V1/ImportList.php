@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,13 +60,23 @@ class ImportList extends ListResource
      */
     private function _create(string $storeId, CreateProfilesImportV2Request $createProfilesImportV2Request): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId,  $createProfilesImportV2Request));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, CreateProfilesImportV2Request $createProfilesImportV2Request): array
+    {
         
         $uri = '/Stores/' . \rawurlencode($storeId)
         .'/Profiles/Imports';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $createProfilesImportV2Request->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -110,6 +121,27 @@ class ImportList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ProfileImportCreatedResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param CreateProfilesImportV2Request $createProfilesImportV2Request
+     * @return PromiseInterface Resolves to ProfileImportCreatedResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, CreateProfilesImportV2Request $createProfilesImportV2Request): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId,  $createProfilesImportV2Request))->then(
+            function (Response $response) use ($storeId): ProfileImportCreatedResponseInstance {
+                return new ProfileImportCreatedResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

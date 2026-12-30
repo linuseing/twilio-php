@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Marketplace\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -61,6 +62,16 @@ class InstalledAddOnList extends ListResource
      */
     private function _create(string $availableAddOnSid, bool $acceptTermsOfService, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $availableAddOnSid,  $acceptTermsOfService, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $availableAddOnSid, bool $acceptTermsOfService, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -76,7 +87,7 @@ class InstalledAddOnList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class InstalledAddOnList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the InstalledAddOnInstance asynchronously
+     *
+     * @param string $availableAddOnSid The SID of the AvaliableAddOn to install.
+     * @param bool $acceptTermsOfService Whether the Terms of Service were accepted.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InstalledAddOnInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $availableAddOnSid, bool $acceptTermsOfService, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $availableAddOnSid,  $acceptTermsOfService, $options))->then(
+            function (Response $response): InstalledAddOnInstance {
+                return new InstalledAddOnInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

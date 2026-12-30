@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -84,6 +85,17 @@ class ObservationCreatedResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteProfileObservation202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteProfileObservation202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the ObservationInfoInstance
      *
      * @return ObservationInfoInstance Fetched ObservationInfoInstance
@@ -93,6 +105,17 @@ class ObservationCreatedResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the ObservationInfoInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to ObservationInfoInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -106,6 +129,18 @@ class ObservationCreatedResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($observationBase);
+    }
+
+    /**
+     * Patch the PatchProfileObservation202ResponseInstance asynchronously
+     *
+     * @param ObservationBase $observationBase
+     * @return PromiseInterface Resolves to PatchProfileObservation202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(ObservationBase $observationBase): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($observationBase);
     }
 
     /**

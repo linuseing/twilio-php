@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Numbers\V2\RegulatoryCompliance\Bundle;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -92,6 +93,17 @@ class EvaluationInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the EvaluationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to EvaluationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

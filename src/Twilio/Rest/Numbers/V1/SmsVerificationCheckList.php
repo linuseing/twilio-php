@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -52,10 +53,20 @@ class SmsVerificationCheckList extends ListResource
      */
     private function _create(NumbersV1SmsVerificationCheckRequest $numbersV1SmsVerificationCheckRequest): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $numbersV1SmsVerificationCheckRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(NumbersV1SmsVerificationCheckRequest $numbersV1SmsVerificationCheckRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $numbersV1SmsVerificationCheckRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -96,6 +107,25 @@ class SmsVerificationCheckList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SmsVerificationCheckInstance asynchronously
+     *
+     * @param NumbersV1SmsVerificationCheckRequest $numbersV1SmsVerificationCheckRequest
+     * @return PromiseInterface Resolves to SmsVerificationCheckInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(NumbersV1SmsVerificationCheckRequest $numbersV1SmsVerificationCheckRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $numbersV1SmsVerificationCheckRequest))->then(
+            function (Response $response): SmsVerificationCheckInstance {
+                return new SmsVerificationCheckInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

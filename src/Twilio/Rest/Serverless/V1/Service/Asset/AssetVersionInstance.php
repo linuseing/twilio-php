@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Serverless\V1\Service\Asset;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -94,6 +95,17 @@ class AssetVersionInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the AssetVersionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AssetVersionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**

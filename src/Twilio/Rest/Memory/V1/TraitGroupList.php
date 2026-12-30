@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,13 +60,23 @@ class TraitGroupList extends ListResource
      */
     private function _create(string $storeId, ?TraitGroupRequest $traitGroupRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($storeId, $traitGroupRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $storeId, ?TraitGroupRequest $traitGroupRequest = null): array
+    {
         
         $uri = '/ControlPlane/Stores/' . \rawurlencode($storeId)
         .'/TraitGroups';
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $traitGroupRequest ? $traitGroupRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -108,6 +119,27 @@ class TraitGroupList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the CreateTraitGroup202ResponseInstance asynchronously
+     *
+     * @param string $storeId A unique Memory Store ID using Twilio Type ID (TTID) format
+     * @param ?TraitGroupRequest $traitGroupRequest
+     * @return PromiseInterface Resolves to CreateTraitGroup202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $storeId, ?TraitGroupRequest $traitGroupRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($storeId, $traitGroupRequest))->then(
+            function (Response $response) use ($storeId): CreateTraitGroup202ResponseInstance {
+                return new CreateTraitGroup202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $storeId
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\PreviewIam\Versionless\Organization;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -65,9 +66,19 @@ class UserContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -105,6 +116,21 @@ class UserContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the UserInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -116,9 +142,19 @@ class UserContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/scim+json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -166,6 +202,26 @@ class UserContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the UserInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to UserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): UserInstance {
+                return new UserInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['organizationSid'],
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -180,12 +236,22 @@ class UserContext extends InstanceContext
      */
     private function _patch(ScimPatchRequest $scimPatchRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $scimPatchRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(ScimPatchRequest $scimPatchRequest, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/scim+json' , 'If-Match' => $options['ifMatch']]);
         $data = $scimPatchRequest->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -239,6 +305,28 @@ class UserContext extends InstanceContext
         );
     }
 
+    /**
+     * Patch the UserInstance asynchronously
+     *
+     * @param ScimPatchRequest $scimPatchRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(ScimPatchRequest $scimPatchRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $scimPatchRequest, $options))->then(
+            function (Response $response): UserInstance {
+                return new UserInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['organizationSid'],
+                    $this->solution['id']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -253,12 +341,22 @@ class UserContext extends InstanceContext
      */
     private function _update(ScimUser $scimUser, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $scimUser, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(ScimUser $scimUser, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/scim+json' , 'If-Match' => $options['ifMatch']]);
         $data = $scimUser->toArray();
-        return $this->version->handleRequest('PUT', $this->uri, [], $data, $headers, "update");
+        return ['PUT', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -309,6 +407,28 @@ class UserContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the UserInstance asynchronously
+     *
+     * @param ScimUser $scimUser
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to UserInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(ScimUser $scimUser, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $scimUser, $options))->then(
+            function (Response $response): UserInstance {
+                return new UserInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['organizationSid'],
+                    $this->solution['id']
+                );
+            }
         );
     }
 

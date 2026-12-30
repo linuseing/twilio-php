@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Marketplace\V1\InstalledAddOn;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -92,6 +93,17 @@ class InstalledAddOnExtensionInstance extends InstanceResource
     }
 
     /**
+     * Fetch the InstalledAddOnExtensionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to InstalledAddOnExtensionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the InstalledAddOnExtensionInstance
      *
      * @param bool $enabled Whether the Extension should be invoked.
@@ -102,6 +114,18 @@ class InstalledAddOnExtensionInstance extends InstanceResource
     {
 
         return $this->proxy()->update($enabled);
+    }
+
+    /**
+     * Update the InstalledAddOnExtensionInstance asynchronously
+     *
+     * @param bool $enabled Whether the Extension should be invoked.
+     * @return PromiseInterface Resolves to InstalledAddOnExtensionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $enabled): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($enabled);
     }
 
     /**

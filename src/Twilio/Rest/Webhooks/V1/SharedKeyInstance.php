@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -87,6 +88,17 @@ class SharedKeyInstance extends InstanceResource
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SharedKeyInstance
      *
      * @return SharedKeyInstance Fetched SharedKeyInstance
@@ -96,6 +108,17 @@ class SharedKeyInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SharedKeyInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SharedKeyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -109,6 +132,18 @@ class SharedKeyInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($patchSharedKey);
+    }
+
+    /**
+     * Patch the SharedKeyInstance asynchronously
+     *
+     * @param PatchSharedKey $patchSharedKey
+     * @return PromiseInterface Resolves to SharedKeyInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchSharedKey $patchSharedKey): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($patchSharedKey);
     }
 
     /**

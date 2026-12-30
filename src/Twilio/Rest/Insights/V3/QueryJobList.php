@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -59,6 +60,16 @@ class QueryJobList extends ListResource
      */
     private function _create(InsightsQueryRequest $insightsQueryRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $insightsQueryRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(InsightsQueryRequest $insightsQueryRequest, array $options = []): array
+    {
         
         $uri = '/InsightsDomains/Conversations/QueryJobs';
         
@@ -66,7 +77,7 @@ class QueryJobList extends ListResource
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'Idempotency-Key' => $options['idempotencyKey']]);
         $data = $insightsQueryRequest->toArray();
-        return $this->version->handleRequest('POST', $uri, [], $data, $headers, "create");
+        return ['POST', $uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -109,6 +120,26 @@ class QueryJobList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the QueryJobSubmitResponseInstance asynchronously
+     *
+     * @param InsightsQueryRequest $insightsQueryRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to QueryJobSubmitResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(InsightsQueryRequest $insightsQueryRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $insightsQueryRequest, $options))->then(
+            function (Response $response): QueryJobSubmitResponseInstance {
+                return new QueryJobSubmitResponseInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

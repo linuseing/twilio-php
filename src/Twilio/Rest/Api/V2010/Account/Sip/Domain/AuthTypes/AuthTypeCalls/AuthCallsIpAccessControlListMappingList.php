@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Sip\Domain\AuthTypes\AuthTypeCalls;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -69,6 +70,16 @@ class AuthCallsIpAccessControlListMappingList extends ListResource
      */
     private function _create(string $ipAccessControlListSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $ipAccessControlListSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $ipAccessControlListSid): array
+    {
         
         $data = Values::of([
             'IpAccessControlListSid' =>
@@ -76,7 +87,7 @@ class AuthCallsIpAccessControlListMappingList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class AuthCallsIpAccessControlListMappingList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AuthCallsIpAccessControlListMappingInstance asynchronously
+     *
+     * @param string $ipAccessControlListSid The SID of the IpAccessControlList resource to map to the SIP domain.
+     * @return PromiseInterface Resolves to AuthCallsIpAccessControlListMappingInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $ipAccessControlListSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $ipAccessControlListSid))->then(
+            function (Response $response): AuthCallsIpAccessControlListMappingInstance {
+                return new AuthCallsIpAccessControlListMappingInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['domainSid']
+                );
+            }
         );
     }
 

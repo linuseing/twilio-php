@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -57,10 +58,20 @@ class ChannelsSenderList extends ListResource
      */
     private function _create(MessagingV2ChannelsSenderRequestsCreate $messagingV2ChannelsSenderRequestsCreate): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $messagingV2ChannelsSenderRequestsCreate));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(MessagingV2ChannelsSenderRequestsCreate $messagingV2ChannelsSenderRequestsCreate): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $messagingV2ChannelsSenderRequestsCreate->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -101,6 +112,25 @@ class ChannelsSenderList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ChannelsSenderInstance asynchronously
+     *
+     * @param MessagingV2ChannelsSenderRequestsCreate $messagingV2ChannelsSenderRequestsCreate
+     * @return PromiseInterface Resolves to ChannelsSenderInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(MessagingV2ChannelsSenderRequestsCreate $messagingV2ChannelsSenderRequestsCreate): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $messagingV2ChannelsSenderRequestsCreate))->then(
+            function (Response $response): ChannelsSenderInstance {
+                return new ChannelsSenderInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

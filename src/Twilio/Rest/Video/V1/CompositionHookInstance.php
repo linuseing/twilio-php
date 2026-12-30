@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Video\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -108,6 +109,17 @@ class CompositionHookInstance extends InstanceResource
     }
 
     /**
+     * Delete the CompositionHookInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CompositionHookInstance
      *
      * @return CompositionHookInstance Fetched CompositionHookInstance
@@ -117,6 +129,17 @@ class CompositionHookInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CompositionHookInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CompositionHookInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -131,6 +154,19 @@ class CompositionHookInstance extends InstanceResource
     {
 
         return $this->proxy()->update($friendlyName, $options);
+    }
+
+    /**
+     * Update the CompositionHookInstance asynchronously
+     *
+     * @param string $friendlyName A descriptive string that you create to describe the resource. It can be up to  100 characters long and it must be unique within the account.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CompositionHookInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $friendlyName, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($friendlyName, $options);
     }
 
     /**

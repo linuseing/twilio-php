@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Intelligence\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -101,6 +102,17 @@ class LanguageOperatorInstance extends InstanceResource
     }
 
     /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the CreateOperator201ResponseInstance
      *
      * @return CreateOperator201ResponseInstance Fetched CreateOperator201ResponseInstance
@@ -110,6 +122,17 @@ class LanguageOperatorInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the CreateOperator201ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to CreateOperator201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -124,6 +147,19 @@ class LanguageOperatorInstance extends InstanceResource
     {
 
         return $this->proxy()->update($languageOperator, $options);
+    }
+
+    /**
+     * Update the CreateOperator201ResponseInstance asynchronously
+     *
+     * @param LanguageOperator $languageOperator Full replacement of a Language Operator configuration
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to CreateOperator201ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(LanguageOperator $languageOperator, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($languageOperator, $options);
     }
 
     /**

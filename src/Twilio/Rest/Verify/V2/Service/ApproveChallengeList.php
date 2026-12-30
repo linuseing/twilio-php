@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Verify\V2\Service;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,10 +60,20 @@ class ApproveChallengeList extends ListResource
      */
     private function _update(ApprovePasskeysChallengeRequest $approvePasskeysChallengeRequest): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $approvePasskeysChallengeRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(ApprovePasskeysChallengeRequest $approvePasskeysChallengeRequest): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $approvePasskeysChallengeRequest->toArray();
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -107,6 +118,26 @@ class ApproveChallengeList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the ApproveChallengeInstance asynchronously
+     *
+     * @param ApprovePasskeysChallengeRequest $approvePasskeysChallengeRequest
+     * @return PromiseInterface Resolves to ApproveChallengeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(ApprovePasskeysChallengeRequest $approvePasskeysChallengeRequest): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $approvePasskeysChallengeRequest))->then(
+            function (Response $response): ApproveChallengeInstance {
+                return new ApproveChallengeInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid']
+                );
+            }
         );
     }
 

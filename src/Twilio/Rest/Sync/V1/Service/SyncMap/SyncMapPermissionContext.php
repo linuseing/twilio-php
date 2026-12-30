@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Sync\V1\Service\SyncMap;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -71,9 +72,19 @@ class SyncMapPermissionContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -113,6 +124,21 @@ class SyncMapPermissionContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the SyncMapPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -125,9 +151,19 @@ class SyncMapPermissionContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -179,6 +215,27 @@ class SyncMapPermissionContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the SyncMapPermissionInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SyncMapPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): SyncMapPermissionInstance {
+                return new SyncMapPermissionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['mapSid'],
+                    $this->solution['identity']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Update
@@ -197,6 +254,16 @@ class SyncMapPermissionContext extends InstanceContext
      */
     private function _update(bool $read, bool $write, bool $manage): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $read,  $write,  $manage));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(bool $read, bool $write, bool $manage): array
+    {
         
         $data = Values::of([
             'Read' =>
@@ -208,7 +275,7 @@ class SyncMapPermissionContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -269,6 +336,30 @@ class SyncMapPermissionContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the SyncMapPermissionInstance asynchronously
+     *
+     * @param bool $read Whether the identity can read the Sync Map and its Items. Default value is `false`.
+     * @param bool $write Whether the identity can create, update, and delete Items in the Sync Map. Default value is `false`.
+     * @param bool $manage Whether the identity can delete the Sync Map. Default value is `false`.
+     * @return PromiseInterface Resolves to SyncMapPermissionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $read, bool $write, bool $manage): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $read,  $write,  $manage))->then(
+            function (Response $response): SyncMapPermissionInstance {
+                return new SyncMapPermissionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['mapSid'],
+                    $this->solution['identity']
+                );
+            }
         );
     }
 

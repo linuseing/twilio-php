@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Numbers\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -63,6 +64,16 @@ class BundleCloneContext extends InstanceContext
      */
     private function _create(string $targetAccountSid, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $targetAccountSid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $targetAccountSid, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -76,7 +87,7 @@ class BundleCloneContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class BundleCloneContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the BundleCloneInstance asynchronously
+     *
+     * @param string $targetAccountSid The SID of the [Account](https://www.twilio.com/docs/iam/api/account) where the bundle needs to be cloned.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to BundleCloneInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $targetAccountSid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $targetAccountSid, $options))->then(
+            function (Response $response): BundleCloneInstance {
+                return new BundleCloneInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['bundleSid']
+                );
+            }
         );
     }
 

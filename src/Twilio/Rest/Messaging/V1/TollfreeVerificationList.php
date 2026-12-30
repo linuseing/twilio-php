@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Messaging\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -76,6 +77,16 @@ class TollfreeVerificationList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _create(string $businessName, string $businessWebsite, string $notificationEmail, array $useCaseCategories, string $useCaseSummary, string $productionMessageSample, array $optInImageUrls, string $optInType, string $messageVolume, string $tollfreePhoneNumberSid, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_createRequest( $businessName,  $businessWebsite,  $notificationEmail, $useCaseCategories,  $useCaseSummary,  $productionMessageSample, $optInImageUrls,  $optInType,  $messageVolume,  $tollfreePhoneNumberSid, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $businessName, string $businessWebsite, string $notificationEmail, array $useCaseCategories, string $useCaseSummary, string $productionMessageSample, array $optInImageUrls, string $optInType, string $messageVolume, string $tollfreePhoneNumberSid, array $options = []): array
     {
         
         $options = new Values($options);
@@ -158,7 +169,7 @@ class TollfreeVerificationList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -237,6 +248,35 @@ class TollfreeVerificationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TollfreeVerificationInstance asynchronously
+     *
+     * @param string $businessName The name of the business or organization using the Tollfree number.
+     * @param string $businessWebsite The website of the business or organization using the Tollfree number.
+     * @param string $notificationEmail The email address to receive the notification about the verification result. .
+     * @param string[] $useCaseCategories The category of the use case for the Tollfree Number. List as many as are applicable.
+     * @param string $useCaseSummary Use this to further explain how messaging is used by the business or organization.
+     * @param string $productionMessageSample An example of message content, i.e. a sample message.
+     * @param string[] $optInImageUrls Link to an image that shows the opt-in workflow. Multiple images allowed and must be a publicly hosted URL.
+     * @param string $optInType
+     * @param string $messageVolume Estimate monthly volume of messages from the Tollfree Number.
+     * @param string $tollfreePhoneNumberSid The SID of the Phone Number associated with the Tollfree Verification.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to TollfreeVerificationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $businessName, string $businessWebsite, string $notificationEmail, array $useCaseCategories, string $useCaseSummary, string $productionMessageSample, array $optInImageUrls, string $optInType, string $messageVolume, string $tollfreePhoneNumberSid, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $businessName,  $businessWebsite,  $notificationEmail, $useCaseCategories,  $useCaseSummary,  $productionMessageSample, $optInImageUrls,  $optInType,  $messageVolume,  $tollfreePhoneNumberSid, $options))->then(
+            function (Response $response): TollfreeVerificationInstance {
+                return new TollfreeVerificationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

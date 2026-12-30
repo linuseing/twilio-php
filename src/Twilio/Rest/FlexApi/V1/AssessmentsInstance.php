@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -106,6 +107,21 @@ class AssessmentsInstance extends InstanceResource
     {
 
         return $this->proxy()->update($offset, $answerText, $answerId, $options);
+    }
+
+    /**
+     * Update the AssessmentsInstance asynchronously
+     *
+     * @param string $offset The offset of the conversation
+     * @param string $answerText The answer text selected by user
+     * @param string $answerId The id of the answer selected by user
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to AssessmentsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $offset, string $answerText, string $answerId, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($offset, $answerText, $answerId, $options);
     }
 
     /**

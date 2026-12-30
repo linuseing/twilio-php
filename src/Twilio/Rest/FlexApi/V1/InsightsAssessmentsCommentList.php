@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -68,6 +69,16 @@ class InsightsAssessmentsCommentList extends ListResource
      */
     private function _create(string $categoryId, string $categoryName, string $comment, string $segmentId, string $agentId, string $offset, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $categoryId,  $categoryName,  $comment,  $segmentId,  $agentId,  $offset, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $categoryId, string $categoryName, string $comment, string $segmentId, string $agentId, string $offset, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -87,7 +98,7 @@ class InsightsAssessmentsCommentList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' , 'Authorization' => $options['authorization']]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -150,6 +161,31 @@ class InsightsAssessmentsCommentList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the InsightsAssessmentsCommentInstance asynchronously
+     *
+     * @param string $categoryId The ID of the category
+     * @param string $categoryName The name of the category
+     * @param string $comment The Assessment comment.
+     * @param string $segmentId The id of the segment.
+     * @param string $agentId The id of the agent.
+     * @param string $offset The offset
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsAssessmentsCommentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $categoryId, string $categoryName, string $comment, string $segmentId, string $agentId, string $offset, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $categoryId,  $categoryName,  $comment,  $segmentId,  $agentId,  $offset, $options))->then(
+            function (Response $response): InsightsAssessmentsCommentInstance {
+                return new InsightsAssessmentsCommentInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

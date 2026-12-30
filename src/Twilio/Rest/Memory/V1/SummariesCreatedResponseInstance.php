@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -84,6 +85,17 @@ class SummariesCreatedResponseInstance extends InstanceResource
     }
 
     /**
+     * Delete the DeleteProfileConversationSummary202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteProfileConversationSummary202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the SummaryInfoInstance
      *
      * @return SummaryInfoInstance Fetched SummaryInfoInstance
@@ -93,6 +105,17 @@ class SummariesCreatedResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch();
+    }
+
+    /**
+     * Fetch the SummaryInfoInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to SummaryInfoInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
     }
 
     /**
@@ -106,6 +129,18 @@ class SummariesCreatedResponseInstance extends InstanceResource
     {
 
         return $this->proxy()->patch($summaryCorePatch);
+    }
+
+    /**
+     * Patch the PatchProfileConversationSummary202ResponseInstance asynchronously
+     *
+     * @param SummaryCorePatch $summaryCorePatch
+     * @return PromiseInterface Resolves to PatchProfileConversationSummary202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(SummaryCorePatch $summaryCorePatch): PromiseInterface
+    {
+        return $this->proxy()->patchAsync($summaryCorePatch);
     }
 
     /**

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Conversations\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -61,6 +62,16 @@ class AddressConfigurationList extends ListResource
      */
     private function _create(string $type, string $address, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $type,  $address, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $type, string $address, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -92,7 +103,7 @@ class AddressConfigurationList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -139,6 +150,27 @@ class AddressConfigurationList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AddressConfigurationInstance asynchronously
+     *
+     * @param string $type
+     * @param string $address The unique address to be configured. The address can be a whatsapp address or phone number
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to AddressConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $type, string $address, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $type,  $address, $options))->then(
+            function (Response $response): AddressConfigurationInstance {
+                return new AddressConfigurationInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

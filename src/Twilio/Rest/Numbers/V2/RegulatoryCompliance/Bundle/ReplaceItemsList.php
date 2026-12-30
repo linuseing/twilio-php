@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Numbers\V2\RegulatoryCompliance\Bundle;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -59,6 +60,16 @@ class ReplaceItemsList extends ListResource
      */
     private function _create(string $fromBundleSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $fromBundleSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $fromBundleSid): array
+    {
         
         $data = Values::of([
             'FromBundleSid' =>
@@ -66,7 +77,7 @@ class ReplaceItemsList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -111,6 +122,26 @@ class ReplaceItemsList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ReplaceItemsInstance asynchronously
+     *
+     * @param string $fromBundleSid The source bundle sid to copy the item assignments from.
+     * @return PromiseInterface Resolves to ReplaceItemsInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $fromBundleSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $fromBundleSid))->then(
+            function (Response $response): ReplaceItemsInstance {
+                return new ReplaceItemsInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['bundleSid']
+                );
+            }
         );
     }
 

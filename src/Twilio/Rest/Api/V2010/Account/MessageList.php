@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -64,6 +65,16 @@ class MessageList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _create(string $to, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_createRequest( $to, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $to, array $options = []): array
     {
         
         $options = new Values($options);
@@ -124,7 +135,7 @@ class MessageList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -169,6 +180,27 @@ class MessageList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the MessageInstance asynchronously
+     *
+     * @param string $to The recipient's phone number in [E.164](https://www.twilio.com/docs/glossary/what-e164) format (for SMS/MMS) or [channel address](https://www.twilio.com/docs/messaging/channels), e.g. `whatsapp:+15552229999`.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to MessageInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $to, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $to, $options))->then(
+            function (Response $response): MessageInstance {
+                return new MessageInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid']
+                );
+            }
         );
     }
 

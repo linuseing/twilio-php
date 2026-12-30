@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Trusthub\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -56,6 +57,16 @@ class ComplianceRegistrationInquiriesList extends ListResource
      * @throws TwilioException When an HTTP error occurs.
      */
     private function _create(string $endUserType, string $phoneNumberType, array $options = []): Response
+    {
+        return $this->version->handleRequest(...$this->_createRequest( $endUserType,  $phoneNumberType, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $endUserType, string $phoneNumberType, array $options = []): array
     {
         
         $options = new Values($options);
@@ -142,7 +153,7 @@ class ComplianceRegistrationInquiriesList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -189,6 +200,27 @@ class ComplianceRegistrationInquiriesList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ComplianceRegistrationInquiriesInstance asynchronously
+     *
+     * @param string $endUserType
+     * @param string $phoneNumberType
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ComplianceRegistrationInquiriesInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $endUserType, string $phoneNumberType, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $endUserType,  $phoneNumberType, $options))->then(
+            function (Response $response): ComplianceRegistrationInquiriesInstance {
+                return new ComplianceRegistrationInquiriesInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

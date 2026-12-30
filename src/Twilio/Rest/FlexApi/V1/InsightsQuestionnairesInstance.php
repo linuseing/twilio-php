@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\FlexApi\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Options;
@@ -92,6 +93,18 @@ class InsightsQuestionnairesInstance extends InstanceResource
     }
 
     /**
+     * Delete the InsightsQuestionnairesInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync($options);
+    }
+
+    /**
      * Fetch the InsightsQuestionnairesInstance
      *
      * @param array|Options $options Optional Arguments
@@ -102,6 +115,18 @@ class InsightsQuestionnairesInstance extends InstanceResource
     {
 
         return $this->proxy()->fetch($options);
+    }
+
+    /**
+     * Fetch the InsightsQuestionnairesInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQuestionnairesInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync($options);
     }
 
     /**
@@ -116,6 +141,19 @@ class InsightsQuestionnairesInstance extends InstanceResource
     {
 
         return $this->proxy()->update($active, $options);
+    }
+
+    /**
+     * Update the InsightsQuestionnairesInstance asynchronously
+     *
+     * @param bool $active The flag to enable or disable questionnaire
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQuestionnairesInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(bool $active, array $options = []): PromiseInterface
+    {
+        return $this->proxy()->updateAsync($active, $options);
     }
 
     /**

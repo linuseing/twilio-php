@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Memory\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -61,9 +62,19 @@ class StoreContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -107,6 +118,25 @@ class StoreContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the DeleteStore202ResponseInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to DeleteStore202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): DeleteStore202ResponseInstance {
+                return new DeleteStore202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -117,9 +147,19 @@ class StoreContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -163,6 +203,25 @@ class StoreContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the StoreInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to StoreInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): StoreInstance {
+                return new StoreInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -176,12 +235,22 @@ class StoreContext extends InstanceContext
      */
     private function _patch(PatchStoreRequest $patchStoreRequest, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $patchStoreRequest, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(PatchStoreRequest $patchStoreRequest, array $options = []): array
+    {
         
         $options = new Values($options);
 
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' , 'If-Match' => $options['ifMatch']]);
         $data = $patchStoreRequest->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -228,6 +297,27 @@ class StoreContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the PatchStore202ResponseInstance asynchronously
+     *
+     * @param PatchStoreRequest $patchStoreRequest
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PatchStore202ResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchStoreRequest $patchStoreRequest, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $patchStoreRequest, $options))->then(
+            function (Response $response): PatchStore202ResponseInstance {
+                return new PatchStore202ResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['storeId']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -93,6 +94,17 @@ class TypeInstance extends InstanceResource
     }
 
     /**
+     * Delete the TypeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
+    }
+
+    /**
      * Fetch the TypeInstance
      *
      * @return TypeInstance Fetched TypeInstance
@@ -105,6 +117,17 @@ class TypeInstance extends InstanceResource
     }
 
     /**
+     * Fetch the TypeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to TypeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the TypeInstance
      *
      * @return TypeInstance Updated TypeInstance
@@ -114,6 +137,17 @@ class TypeInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the TypeInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to TypeInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

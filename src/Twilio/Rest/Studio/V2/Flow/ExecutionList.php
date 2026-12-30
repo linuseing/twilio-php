@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Studio\V2\Flow;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -68,6 +69,16 @@ class ExecutionList extends ListResource
      */
     private function _create(string $to, string $from, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $to,  $from, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $to, string $from, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -81,7 +92,7 @@ class ExecutionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -132,6 +143,28 @@ class ExecutionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ExecutionInstance asynchronously
+     *
+     * @param string $to The Contact phone number to start a Studio Flow Execution, available as variable `{{contact.channel.address}}`.
+     * @param string $from The Twilio phone number to send messages or initiate calls from during the Flow's Execution. Available as variable `{{flow.channel.address}}`. For SMS, this can also be a Messaging Service SID.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ExecutionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $to, string $from, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $to,  $from, $options))->then(
+            function (Response $response): ExecutionInstance {
+                return new ExecutionInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['flowSid']
+                );
+            }
         );
     }
 

@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Values;
@@ -51,10 +52,20 @@ class TranscriptionList extends ListResource
      */
     private function _create(?VoiceV2ConfigurationTranscriptionRequest $voiceV2ConfigurationTranscriptionRequest = null): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest($voiceV2ConfigurationTranscriptionRequest));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(?VoiceV2ConfigurationTranscriptionRequest $voiceV2ConfigurationTranscriptionRequest = null): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $voiceV2ConfigurationTranscriptionRequest ? $voiceV2ConfigurationTranscriptionRequest->toArray() : [];
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -93,6 +104,25 @@ class TranscriptionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the TranscriptionInstance asynchronously
+     *
+     * @param ?VoiceV2ConfigurationTranscriptionRequest $voiceV2ConfigurationTranscriptionRequest
+     * @return PromiseInterface Resolves to TranscriptionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(?VoiceV2ConfigurationTranscriptionRequest $voiceV2ConfigurationTranscriptionRequest = null): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest($voiceV2ConfigurationTranscriptionRequest))->then(
+            function (Response $response): TranscriptionInstance {
+                return new TranscriptionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

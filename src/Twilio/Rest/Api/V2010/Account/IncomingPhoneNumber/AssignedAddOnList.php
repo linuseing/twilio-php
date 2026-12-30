@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\IncomingPhoneNumber;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Stream;
@@ -69,6 +70,16 @@ class AssignedAddOnList extends ListResource
      */
     private function _create(string $installedAddOnSid): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $installedAddOnSid));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $installedAddOnSid): array
+    {
         
         $data = Values::of([
             'InstalledAddOnSid' =>
@@ -76,7 +87,7 @@ class AssignedAddOnList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -123,6 +134,27 @@ class AssignedAddOnList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the AssignedAddOnInstance asynchronously
+     *
+     * @param string $installedAddOnSid The SID that identifies the Add-on installation.
+     * @return PromiseInterface Resolves to AssignedAddOnInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $installedAddOnSid): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $installedAddOnSid))->then(
+            function (Response $response): AssignedAddOnInstance {
+                return new AssignedAddOnInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['resourceSid']
+                );
+            }
         );
     }
 

@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Api\V2010\Account\Call;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Options;
 use Twilio\Values;
@@ -75,6 +76,16 @@ class PaymentContext extends InstanceContext
      */
     private function _update(string $idempotencyKey, string $statusCallback, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_updateRequest( $idempotencyKey,  $statusCallback, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _updateRequest(string $idempotencyKey, string $statusCallback, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -90,7 +101,7 @@ class PaymentContext extends InstanceContext
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "update");
+        return ['POST', $this->uri, [], $data, $headers, "update"];
     }
 
     /**
@@ -147,6 +158,30 @@ class PaymentContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Update the PaymentInstance asynchronously
+     *
+     * @param string $idempotencyKey A unique token that will be used to ensure that multiple API calls with the same information do not result in multiple transactions. This should be a unique string value per API call and can be a randomly generated.
+     * @param string $statusCallback Provide an absolute or relative URL to receive status updates regarding your Pay session. Read more about the [Update](https://www.twilio.com/docs/voice/api/payment-resource#statuscallback-update) and [Complete/Cancel](https://www.twilio.com/docs/voice/api/payment-resource#statuscallback-cancelcomplete) POST requests.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to PaymentInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(string $idempotencyKey, string $statusCallback, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_updateRequest( $idempotencyKey,  $statusCallback, $options))->then(
+            function (Response $response): PaymentInstance {
+                return new PaymentInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['accountSid'],
+                    $this->solution['callSid'],
+                    $this->solution['sid']
+                );
+            }
         );
     }
 

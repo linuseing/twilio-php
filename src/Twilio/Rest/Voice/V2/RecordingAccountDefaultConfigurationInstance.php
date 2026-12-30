@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Voice\V2;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\InstanceResource;
 use Twilio\Values;
@@ -85,6 +86,17 @@ class RecordingAccountDefaultConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Create the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(): PromiseInterface
+    {
+        return $this->proxy()->createAsync();
+    }
+
+    /**
      * Delete the RecordingAccountDefaultConfigurationInstance
      *
      * @return bool True if delete succeeds, false otherwise
@@ -94,6 +106,17 @@ class RecordingAccountDefaultConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->delete();
+    }
+
+    /**
+     * Delete the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->proxy()->deleteAsync();
     }
 
     /**
@@ -109,6 +132,17 @@ class RecordingAccountDefaultConfigurationInstance extends InstanceResource
     }
 
     /**
+     * Fetch the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->proxy()->fetchAsync();
+    }
+
+    /**
      * Update the RecordingAccountDefaultConfigurationInstance
      *
      * @return RecordingAccountDefaultConfigurationInstance Updated RecordingAccountDefaultConfigurationInstance
@@ -118,6 +152,17 @@ class RecordingAccountDefaultConfigurationInstance extends InstanceResource
     {
 
         return $this->proxy()->update();
+    }
+
+    /**
+     * Update the RecordingAccountDefaultConfigurationInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to RecordingAccountDefaultConfigurationInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function updateAsync(): PromiseInterface
+    {
+        return $this->proxy()->updateAsync();
     }
 
     /**

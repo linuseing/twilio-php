@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Proxy\V1\Service\Session;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -72,6 +73,16 @@ class ParticipantList extends ListResource
      */
     private function _create(string $identifier, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $identifier, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $identifier, array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -87,7 +98,7 @@ class ParticipantList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -138,6 +149,28 @@ class ParticipantList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the ParticipantInstance asynchronously
+     *
+     * @param string $identifier The phone number of the Participant.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to ParticipantInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $identifier, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $identifier, $options))->then(
+            function (Response $response): ParticipantInstance {
+                return new ParticipantInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['serviceSid'],
+                    $this->solution['sessionSid']
+                );
+            }
         );
     }
 

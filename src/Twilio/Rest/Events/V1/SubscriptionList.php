@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Events\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -62,6 +63,16 @@ class SubscriptionList extends ListResource
      */
     private function _create(string $description, string $sinkSid, array $types): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $description,  $sinkSid, $types));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $description, string $sinkSid, array $types): array
+    {
         
         $data = Values::of([
             'Description' =>
@@ -73,7 +84,7 @@ class SubscriptionList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -122,6 +133,27 @@ class SubscriptionList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Create the SubscriptionInstance asynchronously
+     *
+     * @param string $description A human readable description for the Subscription **This value should not contain PII.**
+     * @param string $sinkSid The SID of the sink that events selected by this subscription should be sent to. Sink must be active for the subscription to be created.
+     * @param array[] $types An array of objects containing the subscribed Event Types
+     * @return PromiseInterface Resolves to SubscriptionInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $description, string $sinkSid, array $types): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $description,  $sinkSid, $types))->then(
+            function (Response $response): SubscriptionInstance {
+                return new SubscriptionInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

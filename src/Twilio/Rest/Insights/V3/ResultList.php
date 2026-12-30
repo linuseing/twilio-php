@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Insights\V3;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -54,6 +55,16 @@ class ResultList extends ListResource
      */
     private function _fetch(string $operationId, array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($operationId, $options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(string $operationId, array $options = []): array
+    {
         
         $uri = '/InsightsDomains/Conversations/QueryJobs/' . \rawurlencode($operationId)
         .'/Results';
@@ -68,7 +79,7 @@ class ResultList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $uri, $params, [], $headers, "fetch");
+        return ['GET', $uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -111,6 +122,27 @@ class ResultList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the InsightsQueryResponseInstance asynchronously
+     *
+     * @param string $operationId The unique identifier for the asynchronous query operation, in TTID format.
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to InsightsQueryResponseInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(string $operationId, array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($operationId, $options))->then(
+            function (Response $response) use ($operationId): InsightsQueryResponseInstance {
+                return new InsightsQueryResponseInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $operationId
+                );
+            }
         );
     }
 

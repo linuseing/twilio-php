@@ -16,6 +16,7 @@
 
 namespace Twilio\Rest\Accounts\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\ListResource;
 use Twilio\Options;
@@ -53,6 +54,16 @@ class SafelistList extends ListResource
      */
     private function _create(string $phoneNumber): Response
     {
+        return $this->version->handleRequest(...$this->_createRequest( $phoneNumber));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _createRequest(string $phoneNumber): array
+    {
         
         $data = Values::of([
             'PhoneNumber' =>
@@ -60,7 +71,7 @@ class SafelistList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('POST', $this->uri, [], $data, $headers, "create");
+        return ['POST', $this->uri, [], $data, $headers, "create"];
     }
 
     /**
@@ -104,6 +115,25 @@ class SafelistList extends ListResource
         );
     }
 
+    /**
+     * Create the SafelistInstance asynchronously
+     *
+     * @param string $phoneNumber The phone number or phone number 1k prefix to be added in SafeList. Phone numbers must be in [E.164 format](https://www.twilio.com/docs/glossary/what-e164).
+     * @return PromiseInterface Resolves to SafelistInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function createAsync(string $phoneNumber): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_createRequest( $phoneNumber))->then(
+            function (Response $response): SafelistInstance {
+                return new SafelistInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Delete
@@ -114,6 +144,16 @@ class SafelistList extends ListResource
      */
     private function _delete(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -123,7 +163,7 @@ class SafelistList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, $params, [], $headers, "delete");
+        return ['DELETE', $this->uri, $params, [], $headers, "delete"];
     }
 
     /**
@@ -159,6 +199,22 @@ class SafelistList extends ListResource
         );
     }
 
+    /**
+     * Delete the SafelistInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest($options))->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -169,6 +225,16 @@ class SafelistList extends ListResource
      */
     private function _fetch(array $options = []): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest($options));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(array $options = []): array
+    {
         
         $options = new Values($options);
 
@@ -178,7 +244,7 @@ class SafelistList extends ListResource
         ]);
 
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, $params, [], $headers, "fetch");
+        return ['GET', $this->uri, $params, [], $headers, "fetch"];
     }
 
     /**
@@ -217,6 +283,25 @@ class SafelistList extends ListResource
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Fetch the SafelistInstance asynchronously
+     *
+     * @param array|Options $options Optional Arguments
+     * @return PromiseInterface Resolves to SafelistInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(array $options = []): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest($options))->then(
+            function (Response $response): SafelistInstance {
+                return new SafelistInstance(
+                    $this->version,
+                    $response->getContent()
+                );
+            }
         );
     }
 

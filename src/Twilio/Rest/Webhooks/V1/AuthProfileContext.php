@@ -17,6 +17,7 @@
 
 namespace Twilio\Rest\Webhooks\V1;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Values;
 use Twilio\Version;
@@ -60,9 +61,19 @@ class AuthProfileContext extends InstanceContext
      */
     private function _delete(): Response
     {
+        return $this->version->handleRequest(...$this->_deleteRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _deleteRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/problem+json' ]);
-        return $this->version->handleRequest('DELETE', $this->uri, [], [], $headers, "delete");
+        return ['DELETE', $this->uri, [], [], $headers, "delete"];
     }
 
     /**
@@ -98,6 +109,21 @@ class AuthProfileContext extends InstanceContext
         );
     }
 
+    /**
+     * Delete the Instance asynchronously
+     *
+     * @return PromiseInterface Resolves to bool, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function deleteAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_deleteRequest())->then(
+            function (Response $response): bool {
+                return true;
+            }
+        );
+    }
+
 
     /**
      * Helper function for Fetch
@@ -108,9 +134,19 @@ class AuthProfileContext extends InstanceContext
      */
     private function _fetch(): Response
     {
+        return $this->version->handleRequest(...$this->_fetchRequest());
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _fetchRequest(): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ]);
-        return $this->version->handleRequest('GET', $this->uri, [], [], $headers, "fetch");
+        return ['GET', $this->uri, [], [], $headers, "fetch"];
     }
 
     /**
@@ -154,6 +190,25 @@ class AuthProfileContext extends InstanceContext
         );
     }
 
+    /**
+     * Fetch the AuthProfileInstance asynchronously
+     *
+     * @return PromiseInterface Resolves to AuthProfileInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function fetchAsync(): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_fetchRequest())->then(
+            function (Response $response): AuthProfileInstance {
+                return new AuthProfileInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['authProfileId']
+                );
+            }
+        );
+    }
+
 
     /**
      * Helper function for Patch
@@ -166,10 +221,20 @@ class AuthProfileContext extends InstanceContext
      */
     private function _patch(PatchAuthProfile $patchAuthProfile): Response
     {
+        return $this->version->handleRequest(...$this->_patchRequest( $patchAuthProfile));
+    }
+
+    /**
+     * Build the arguments for Version::handleRequest() and Version::handleRequestAsync()
+     *
+     * @return array The HTTP method, uri, params, data, headers and operation name
+     */
+    private function _patchRequest(PatchAuthProfile $patchAuthProfile): array
+    {
         
         $headers = Values::of(['Content-Type' => 'application/json', 'Accept' => 'application/json' ]);
         $data = $patchAuthProfile->toArray();
-        return $this->version->handleRequest('PATCH', $this->uri, [], $data, $headers, "patch");
+        return ['PATCH', $this->uri, [], $data, $headers, "patch"];
     }
 
     /**
@@ -214,6 +279,26 @@ class AuthProfileContext extends InstanceContext
             $resource,
             $response->getStatusCode(),
             $response->getHeaders()
+        );
+    }
+
+    /**
+     * Patch the AuthProfileInstance asynchronously
+     *
+     * @param PatchAuthProfile $patchAuthProfile
+     * @return PromiseInterface Resolves to AuthProfileInstance, rejects with TwilioException
+     * @throws TwilioException When the HTTP client does not support asynchronous requests
+     */
+    public function patchAsync(PatchAuthProfile $patchAuthProfile): PromiseInterface
+    {
+        return $this->version->handleRequestAsync(...$this->_patchRequest( $patchAuthProfile))->then(
+            function (Response $response): AuthProfileInstance {
+                return new AuthProfileInstance(
+                    $this->version,
+                    $response->getContent(),
+                    $this->solution['authProfileId']
+                );
+            }
         );
     }
 
