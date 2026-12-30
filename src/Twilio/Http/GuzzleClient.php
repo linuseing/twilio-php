@@ -75,9 +75,12 @@ final class GuzzleClient implements AsyncClient {
                                   ?string $user, ?string $password,
                                   ?int $timeout, ?AuthStrategy $authStrategy): array {
         $options = [
-            'timeout' => $timeout,
             'allow_redirects' => false,
         ];
+
+        if ($timeout !== null) {
+            $options['timeout'] = $timeout;
+        }
 
         if($user && $password) {
             $headers['Authorization'] = 'Basic ' . base64_encode($user . ':' . $password);

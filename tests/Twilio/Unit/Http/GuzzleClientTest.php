@@ -151,6 +151,20 @@ final class GuzzleClientTest extends UnitTest {
         $this->client->request('POST', 'https://www.whatever.com', ['myquerykey' => 'myqueryvalue'], ['myparamkey' => 'myparamvalue']);
     }
 
+    public function testTimeoutOfTheGuzzleClientIsKeptUnlessTheRequestSetsOne(): void {
+        $client = new GuzzleClient(new Client(['handler' => HandlerStack::create($this->mockHandler), 'timeout' => 15]));
+        $this->mockHandler->append(new Response(), new Response(), new Response());
+
+        $client->request('GET', 'https://www.whatever.com');
+        $this->assertSame(15, $this->mockHandler->getLastOptions()['timeout'] ?? null);
+
+        $client->requestAsync('GET', 'https://www.whatever.com')->wait();
+        $this->assertSame(15, $this->mockHandler->getLastOptions()['timeout'] ?? null);
+
+        $client->request('GET', 'https://www.whatever.com', [], [], [], null, null, 5);
+        $this->assertSame(5, $this->mockHandler->getLastOptions()['timeout'] ?? null);
+    }
+
     public function testQueryParams(): void {
         $this->mockHandler->append(new Response());
         $this->client->request('get', 'https://www.whatever.com?foo=bar');
